@@ -179,3 +179,47 @@ def synthetic_scene(tmp_path_factory):
         "values": SYN_DATES,
         "missing_dir": root / "does_not_exist",
     }
+
+
+# --------------------------------------------------------------------------
+# Phase 5: the synthetic scene as files on disk, and a FireConfig for it
+# --------------------------------------------------------------------------
+
+@pytest.fixture
+def phase5_inputs(tmp_path, synthetic_scene):
+    """A saved STAC search (hrefs point at the local COGs) and a perimeter file.
+
+    The perimeter is the synthetic AOI, so the results match Phase 4's
+    end-to-end tests.
+    """
+    import json
+
+    import geopandas as gpd
+
+    items = tmp_path / "items.json"
+    items.write_text(
+        json.dumps({"type": "FeatureCollection", "features": synthetic_scene["items"]}),
+        encoding="utf-8",
+    )
+    perimeter = tmp_path / "perimeter.geojson"
+    gpd.GeoDataFrame(geometry=synthetic_scene["aoi"]).to_file(perimeter, driver="GeoJSON")
+    return {"items": items, "perimeter": perimeter, "aoi_utm": synthetic_scene["aoi_utm"]}
+
+
+@pytest.fixture
+def phase5_config(tmp_path, phase5_inputs):
+    """FireConfig for the synthetic scene, writing under tmp_path/out."""
+    from datetime import date
+
+    from burnsev.config import FireConfig
+
+    return FireConfig(
+        name="synthetic",
+        perimeter=phase5_inputs["perimeter"],
+        fire_start=date(2025, 1, 7),
+        fire_end=date(2025, 1, 31),
+        pre_window=(date(2024, 12, 1), date(2025, 1, 6)),
+        post_window=(date(2025, 2, 1), date(2025, 2, 28)),
+        out_dir=tmp_path / "out",
+        items=phase5_inputs["items"],
+    )

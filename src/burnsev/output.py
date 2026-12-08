@@ -1,0 +1,291 @@
+"""Phase 5: writing outputs someone else can open, trust and reproduce.
+
+One run writes four files into ``out_dir / fire``:
+
+    dnbr.tif           float32 COG, NaN where unmeasurable
+    severity.tif       uint8 COG, classes 0..4, nodata 255
+    class_areas.csv    hectares per class inside the perimeter
+    provenance.json    which scenes, which parameters, which version, when
+
+Every file is written atomically: to a temporary file in the same folder,
+then renamed over the target. A run that crashes halfway leaves the previous
+outputs intact instead of a half-written file that looks fine.
+
+These functions are sinks: they are allowed (and expected) to compute.
+
+What is done for you vs. what you write
+---------------------------------------
+* Done: ``RESAMPLING_NAMES``, ``package_version``, ``file_sha256``.
+* YOU WRITE: ``atomic_path``, ``write_cog``, ``write_area_csv``,
+  ``build_provenance``, ``write_json``.
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+from datetime import datetime
+from importlib.metadata import version as _dist_version
+from pathlib import Path
+from typing import Iterator, Mapping, Sequence
+
+import numpy as np  # noqa: F401  (you will need it)
+import rasterio  # noqa: F401  (you will need it)
+import xarray as xr
+
+import odc.geo.xr  # noqa: F401  (registers the .odc accessor)
+
+from burnsev.config import FireConfig
+from burnsev.severity import CLASS_NAMES, NODATA_CLASS, AreaReport  # noqa: F401
+from burnsev.stac import COLLECTION, acquisition_date  # noqa: F401
+
+# Overview resampling methods GDAL's COG driver accepts.
+RESAMPLING_NAMES = (
+    "nearest", "mode", "average", "rms", "bilinear", "cubic", "cubicspline", "lanczos",
+)
+
+
+# --------------------------------------------------------------------------
+# Helpers (done for you)
+# --------------------------------------------------------------------------
+
+def package_version() -> str:
+    """Installed burnsev version, from the package metadata (pyproject.toml)."""
+    return _dist_version("burnsev")
+
+
+def file_sha256(path: str | Path) -> str:
+    """Hex SHA-256 of a file's bytes: proves which perimeter file was used."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 1. write-then-rename
+# --------------------------------------------------------------------------
+
+@contextlib.contextmanager
+def atomic_path(path: str | Path) -> Iterator[Path]:
+    """Yield a temporary path; move it onto ``path`` only if the block succeeds.
+
+    Usage::
+
+        with atomic_path("out/severity.tif") as tmp:
+            write_something(tmp)
+        # now out/severity.tif is the new file, complete
+
+    Rules
+    -----
+    * The temporary file is in the SAME directory as ``path``:
+      ``os.replace`` is only atomic within one filesystem.
+    * Missing parent directories are created.
+    * Block succeeds -> ``os.replace(tmp, path)``, overwriting any old file.
+    * Block raises -> the temporary file is removed (if it exists), the
+      exception propagates unchanged, and ``path`` is untouched.
+    * Either way, no temporary file is left behind.
+
+    Hints
+    -----
+    * ``tempfile.mkstemp(dir=..., prefix=..., suffix=".tmp")`` creates the
+      file and returns ``(fd, name)``. Close ``fd`` straight away with
+      ``os.close``: on Windows a file you still hold open can't be reopened
+      by GDAL or replaced.
+    * Shape: ``try: yield tmp`` / ``except BaseException: remove; raise`` /
+      ``else: os.replace(...)``. Why ``BaseException`` and not
+      ``Exception``? (Think Ctrl+C during a long write.)
+    """
+    raise NotImplementedError("Phase 5: write atomic_path")
+    yield  # pragma: no cover  (keeps this a generator until you write it)
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 2. a raster someone can stream
+# --------------------------------------------------------------------------
+
+def write_cog(
+    da: xr.DataArray,
+    path: str | Path,
+    *,
+    nodata: int | float,
+    overview_resampling: str,
+    tags: Mapping[str, object] | None = None,
+    blocksize: int = 512,
+) -> Path:
+    """Compute ``da`` and write it as a single-band Cloud-Optimized GeoTIFF.
+
+    Rules (the tests check each one)
+    --------------------------------
+    1. ``da`` must be 2-D with an ``.odc.geobox``, else ``ValueError``. A
+       ``(time, y, x)`` array here means an ``.isel(time=...)`` is missing.
+    2. dtype must be integer or float, else ``TypeError`` (bool can't be a
+       GeoTIFF band; cast a mask to uint8 first).
+    3. ``nodata`` is required and must fit the dtype, else ``ValueError``:
+       * integer dtype: a whole number inside ``np.iinfo(dtype)``. NaN is
+         refused. This is the Phase 5 trap: classes written as float with
+         NaN nodata get misread by tools that expect integer classes.
+       * float dtype: any float, NaN included. NaN pixels are written as
+         ``nodata`` (so with ``nodata=-9999.0`` they read back as -9999).
+    4. ``overview_resampling`` has NO default and must be one of
+       ``RESAMPLING_NAMES``, else ``ValueError``. Same question as Phase 2's
+       ``RESAMPLING``: is the band a measurement or a label? GDAL's own
+       default (cubic) would invent class 2 between classes 1 and 3.
+    5. CRS, transform and shape come from ``da.odc.geobox``; reading the
+       file back gives exactly those, the same dtype and nodata, and the
+       same values.
+    6. ``tags``: written as GDAL metadata with values converted by
+       ``str()``; ``src.tags()`` returns them.
+    7. Written through ``atomic_path``: a failure while computing or
+       writing leaves any existing file at ``path`` untouched.
+    8. Returns ``Path(path)``. ``da`` is not modified.
+
+    Hints
+    -----
+    * Compute first (``np.asarray(da.values)``), then open the file. If the
+      read from S3 fails, you have not created anything yet.
+    * Keep a NaN-aware copy for floats: ``np.where(np.isnan(arr), nodata, arr)``
+      (only when ``nodata`` is not NaN itself). Then cast back to
+      ``da.dtype``: ``np.where`` can silently upcast float32 to float64.
+    * The write::
+
+          rasterio.open(tmp, "w", driver="COG", height=..., width=..., count=1,
+                        dtype=..., crs=gbox.crs.to_wkt(), transform=gbox.affine,
+                        nodata=nodata, blocksize=blocksize,
+                        overview_resampling=overview_resampling, compress="deflate")
+
+      then ``dst.write(arr, 1)`` and ``dst.update_tags(**...)``.
+    * GDAL's COG driver builds the overviews itself, halving until the image
+      is smaller than ``blocksize``. You do not call ``build_overviews``.
+      (rasterio writes COGs through an in-memory copy, which is fine at
+      this size; a continent-sized raster would be written window by
+      window to a tiled GTiff, then converted.)
+    * ``np.iinfo`` only accepts integer dtypes; ``np.issubdtype(dtype,
+      np.integer)`` / ``np.floating`` tell you which branch you're in.
+      Note ``np.issubdtype(np.bool_, np.integer)`` is False.
+    """
+    raise NotImplementedError("Phase 5: write write_cog")
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 3. the area table
+# --------------------------------------------------------------------------
+
+CSV_COLUMNS = ("class", "name", "hectares", "fraction_of_perimeter")
+
+
+def write_area_csv(
+    report: AreaReport,
+    path: str | Path,
+    class_names: Sequence[str] = CLASS_NAMES,
+) -> Path:
+    """Write Phase 4's ``AreaReport`` as a small CSV.
+
+    Format::
+
+        class,name,hectares,fraction_of_perimeter
+        0,unburned_or_regrowth,123.4000,0.0151
+        ...
+        4,high,456.7000,0.0560
+        255,not_measured,89.1200,0.0109
+
+    Rules
+    -----
+    * Header ``CSV_COLUMNS``, then one row per class in order 0..n-1,
+      then a last row for ``NODATA_CLASS`` named ``not_measured`` with
+      ``masked_ha`` and ``masked_fraction``.
+    * ``len(class_names)`` must equal ``len(report.hectares)``, else
+      ``ValueError`` (custom thresholds need custom names).
+    * fraction = hectares / ``perimeter_ha``; the fractions sum to 1.
+    * Numbers formatted with exactly 4 decimals (``f"{x:.4f}"``): stable
+      text, so two runs give byte-identical files and git diffs stay
+      readable.
+    * ``"\\n"`` line endings on every OS, UTF-8. Atomic. Returns ``Path(path)``.
+
+    Hints
+    -----
+    * ``open(tmp, "w", newline="", encoding="utf-8")`` and
+      ``csv.writer(f, lineterminator="\\n")``. The csv module's default
+      terminator is ``"\\r\\n"``; ``newline=""`` stops Windows adding
+      another ``\\r`` on top.
+    """
+    raise NotImplementedError("Phase 5: write write_area_csv")
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 4. provenance
+# --------------------------------------------------------------------------
+
+def build_provenance(
+    config: FireConfig,
+    pre_items: Sequence[dict],
+    post_items: Sequence[dict],
+    report: AreaReport,
+    *,
+    valid_fraction: float,
+    created: datetime,
+    version: str | None = None,
+    class_names: Sequence[str] = CLASS_NAMES,
+) -> dict:
+    """Everything needed to trace a number in the outputs back to its inputs.
+
+    Pure: no clock (``created`` is passed in), no network, items not mutated.
+    Same arguments -> equal dict.
+
+    Exact shape (the tests check it)::
+
+        {
+          "burnsev_version": version or package_version(),
+          "created": created.isoformat(),
+          "fire": {
+            "name": ..., "fire_start": "2025-01-07", "fire_end": "2025-01-31",
+            "perimeter_file": <file name only, e.g. "perimeter.geojson">,
+            "perimeter_sha256": file_sha256(config.perimeter),
+          },
+          "scenes": {
+            "collection": COLLECTION,
+            "pre": [sorted item ids], "post": [sorted item ids],
+            "pre_date": "2024-12-28", "post_date": "2025-02-06",
+          },
+          "parameters": {
+            "thresholds": [...], "scl_keep": [...], "crs": "EPSG:32611",
+            "resolution": 20.0, "max_cloud": 20.0,
+          },
+          "results": {
+            "valid_fraction": ..., "perimeter_ha": ..., "masked_ha": ...,
+            "masked_fraction": ...,
+            "hectares": {class_name: ha, ...},
+          },
+        }
+
+    Rules
+    -----
+    * ``created`` must be timezone-aware, else ``ValueError``: a naive time
+      in a provenance record is ambiguous by up to a day.
+    * ``pre_items`` and ``post_items`` non-empty, else ``ValueError``.
+    * Only JSON types in the result (str, int, float, bool, list, dict):
+      no ``date``, ``Path``, tuple or numpy scalar. ``json.dumps`` must
+      round-trip it to an equal dict.
+
+    Hints
+    -----
+    * Why the file name and a hash rather than the full path? The full
+      path leaks ``C:\\Users\\...`` and differs on every machine; the hash
+      proves it was the same perimeter even if the file was renamed.
+    * ``acquisition_date(item)`` from Phase 1 gives each item's date; all
+      items in a group share one.
+    """
+    raise NotImplementedError("Phase 5: write build_provenance")
+
+
+def write_json(obj: dict, path: str | Path) -> Path:
+    """Write ``obj`` as stable, human-readable JSON. Atomic.
+
+    Rules
+    -----
+    * ``indent=2``, ``sort_keys=True``, UTF-8, one trailing ``"\\n"``,
+      ``"\\n"`` line endings on every OS.
+    * Writing the same ``obj`` twice gives byte-identical files.
+    * Returns ``Path(path)``.
+    """
+    raise NotImplementedError("Phase 5: write write_json")
