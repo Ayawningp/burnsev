@@ -21,6 +21,9 @@ What is done for you vs. what you write
 """
 from __future__ import annotations
 
+import math
+import os
+import tempfile
 import contextlib
 import hashlib
 from datetime import datetime
@@ -96,8 +99,25 @@ def atomic_path(path: str | Path) -> Iterator[Path]:
       ``else: os.replace(...)``. Why ``BaseException`` and not
       ``Exception``? (Think Ctrl+C during a long write.)
     """
-    raise NotImplementedError("Phase 5: write atomic_path")
-    yield  # pragma: no cover  (keeps this a generator until you write it)
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    fd, tmp_name = tempfile.mkstemp(
+        dir= target.parent,
+        prefix= f".{target.name}.",
+        suffix=".tmp",
+    )
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+
+    try:
+        yield tmp_path
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    else:
+        os.replace(tmp_path, target)
+
 
 
 # --------------------------------------------------------------------------
@@ -164,8 +184,76 @@ def write_cog(
       np.integer)`` / ``np.floating`` tell you which branch you're in.
       Note ``np.issubdtype(np.bool_, np.integer)`` is False.
     """
-    raise NotImplementedError("Phase 5: write write_cog")
 
+    #Validate 2-d shape
+    if da.ndim != 2:
+        raise ValueError(f"Expected a 2-D DataArray, got {da.ndim}-D {da.dims}")
+    gbox = getattr(da.odc, "geobox", None)
+    if gbox is None:
+        raise ValueError("DataArray must have an .odc.geobox")
+
+    #dtype must be int or flt
+    dtype = da.dtype
+    is_int = np.issubdtype(dtype, np.integer)
+    is_float = np.issubdtype(dtype, np.floating)
+    if not (is_int or is_float):
+        raise TypeError(f"Unsupported dtype {dtype!r}; expected integer or float")
+
+    #validate nodata with dtype
+    if isinstance(nodata, bool) or not isinstance(nodata, (int, float, np.number)):
+        raise ValueError(f"nodata must be a real number, got {nodata!r}")
+
+    if is_int:
+        if math.isnan(nodata) or math.isinf(nodata):
+            raise ValueError(f"Integer dtype {dtype} cannot use nodata={nodata!r}")
+        if isinstance(nodata, (float, np.floating)) and not float(nodata).is_integer():
+            raise ValueError(f"Integer dtype {dtype} requires a whole-number nodata, got {nodata!r}")
+        info = np.iinfo(dtype)
+        nodata_int = int(nodata)
+        if not (info.min <= nodata_int <= info.max):
+            raise ValueError(
+                f"nodata={nodata!r} is outside range [{info.min}, {info.max}] for {dtype}"
+            )
+        clean_nodata: int | float = nodata_int
+    else:
+        clean_nodata = float(nodata)
+
+    #validate overview_resampling
+    if overview_resampling not in RESAMPLING_NAMES:
+        raise ValueError(
+            f"Unknown overview_resampling {overview_resampling!r}; expected one of {RESAMPLING_NAMES}"
+        )
+
+    #compute array shape without mutating
+    arr = np.asarray(da.values)
+    if is_float and not math.isnan(clean_nodata):
+        arr = np.where(np.isnan(arr), clean_nodata, arr).astype(dtype, copy=False)
+    else:
+        arr = arr.astype(dtype, copy=False)
+
+    #write atomically via cog driver
+    target = Path(path)
+    with atomic_path(target) as tmp:
+        with rasterio.open(
+            tmp,
+            "w",
+            driver="COG",
+            height=gbox.shape.height,
+            width=gbox.shape.width,
+            count=1,
+            dtype=dtype,
+            crs=gbox.crs.to_wkt(),
+            transform=gbox.affine,
+            nodata=clean_nodata,
+            blocksize=blocksize,
+            overview_resampling=overview_resampling,
+            compress="deflate",
+        ) as dst:
+            dst.write(arr, 1)
+            if tags:
+                dst.update_tags(**{str(k): str(v) for k, v in tags.items()})
+
+    return target
 
 # --------------------------------------------------------------------------
 # YOU WRITE: 3. the area table

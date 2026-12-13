@@ -33,12 +33,14 @@ What is done for you vs. what you write
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from burnsev.clean import KEEP
 from burnsev.load import RESOLUTION, TARGET_CRS
 from burnsev.severity import EFFIS_THRESHOLDS
+
+import tomllib
 
 
 @dataclass(frozen=True)
@@ -90,6 +92,10 @@ OPTIONAL_KEYS = ("items", "out_dir", "max_cloud", "thresholds", "keep", "crs", "
 # YOU WRITE: TOML file -> FireConfig
 # --------------------------------------------------------------------------
 
+def _is_strict_date(val: object) -> bool:
+    """Return True if val is a datetime.date, but NOT a datetime.datetime."""
+    return isinstance(val, date) and not isinstance(val, datetime)
+
 def load_config(path: str | Path) -> FireConfig:
     """Read a TOML run configuration into a ``FireConfig``.
 
@@ -128,4 +134,75 @@ def load_config(path: str | Path) -> FireConfig:
       and two copies of one rule drift apart. (The run fails before any
       pixel is read, since ``classify`` raises when it is built.)
     """
-    raise NotImplementedError("Phase 5: write load_config")
+    #Load toml
+    config_path = Path(path)
+    if not config_path.exists():
+        raise FileNotFoundError(f"Path Does not exist {config_path}")
+    with config_path.open("rb") as f:
+        raw = tomllib.load(f)
+
+    #Check for unknown keys
+    allowed_keys = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS)
+    for key in raw:
+        if key not in allowed_keys:
+            raise ValueError(f"Unknown configuration key: '{key}'")
+
+    #Check for missing keys
+    for key in REQUIRED_KEYS:
+        if key not in raw:
+            raise ValueError(f"Missing configuration key: '{key}'")
+
+    #Validate Date types
+    for key in ("fire_start", "fire_end"):
+        if not _is_strict_date(raw[key]):
+            raise ValueError(f"'{key}' must be a TOML date, got {type(raw[key]).__name__}")
+
+    for key in ("pre_window", "post_window"):
+        win = raw[key]
+        if not isinstance(win, list) or len(win) != 2:
+            raise ValueError(f"'{key}' must be a list of exactly 2 dates")
+        if not all(_is_strict_date(d) for d in win):
+            raise ValueError(f"All elements in '{key}' must be TOML dates")
+        
+    #Validate chronlogical ordering
+    fire_start = raw["fire_start"]
+    fire_end = raw["fire_end"]
+    if (fire_start >= fire_end):
+        raise ValueError("fire_start must be <= fire_end")
+
+    if "pre_window" in raw:
+        pre_start, pre_end = raw["pre_window"]
+        if not (pre_start <= pre_end):
+            raise ValueError("pre_window start must be <= end")
+        if not (pre_end < fire_start):
+            raise ValueError("pre_window must end before fire_start")
+
+    if "post_window" in raw:
+        post_start, post_end = raw["post_window"]
+        if not (post_start <= post_end):
+            raise ValueError("post_window start must be <= end")
+        if not (post_start > fire_end):
+            raise ValueError("post_window must start after fire_end")
+
+    #build kwargs for FireConfig
+    kwargs: dict[str, object] = {}
+    base_dir = config_path.parent
+
+    for key, val in raw.items():
+        #resolve relative paths against TOML file's directory
+        if key in ("perimeter", "items", "out_dir"):
+            p = Path(val)
+            kwargs[key] = p if p.is_absolute() else base_dir / p
+        #type conversion
+        elif key in ("pre_window", "post_window"):
+            kwargs[key] = tuple(val)
+        elif key == "thresholds":
+            kwargs[key] = tuple(float(x) for x in val)
+        elif key == "keep":
+            kwargs[key] = tuple(int(x) for x in val)
+        elif key in ("resolution", "max_cloud"):
+            kwargs[key] = float(val)
+        else:
+            kwargs[key] = val
+
+    return FireConfig(**kwargs)
