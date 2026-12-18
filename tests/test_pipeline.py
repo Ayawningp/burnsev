@@ -33,6 +33,7 @@ from burnsev.pipeline import (
 )
 from burnsev.severity import CLASS_NAMES, EFFIS_THRESHOLDS, NODATA_CLASS
 from burnsev.stac import NoSceneError
+from tests.conftest import phase5_inputs
 
 NOW = datetime(2026, 12, 7, 19, 36, tzinfo=timezone.utc)
 PRE_IDS = ("SYN_EAST_20241228", "SYN_WEST_20241228")
@@ -95,7 +96,7 @@ def test_perimeter_missing_file(tmp_path):
 
 def test_perimeter_without_crs(tmp_path, phase5_inputs):
     p = tmp_path / "no_prj.shp"  # a shapefile without its .prj
-    gpd.GeoSeries(phase5_inputs["aoi_utm"].geometry.values, crs=None).to_file(p)
+    gpd.GeoSeries(list(phase5_inputs["aoi_utm"].geometry)).to_file(p)
     assert not p.with_suffix(".prj").exists()
     with pytest.raises(ValueError, match="(?i)crs"):
         read_perimeter(p, "EPSG:32611")

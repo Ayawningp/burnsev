@@ -18,14 +18,20 @@ What is done for you vs. what you write
 """
 from __future__ import annotations
 
+from csv import __version__
+import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import NamedTuple
 
-import geopandas as gpd  # noqa: F401  (you will need it)
+import numpy as np
+import geopandas as gpd
+from pystac import item
+from rasterio import mask  # noqa: F401  (you will need it)
 
 from burnsev import stac  # call stac.search_items(...): a test spies on it
+from burnsev import config
 from burnsev.clean import clean_pair, read_scale_offset, valid_fraction  # noqa: F401
 from burnsev.config import FireConfig
 from burnsev.crs import assert_crs  # noqa: F401
@@ -66,8 +72,8 @@ DNBR_NODATA = float("nan")  # float raster: NaN is a fine nodata. Classes are no
 # stands for a 2x2 (then 4x4, ...) block. Pick from output.RESAMPLING_NAMES.
 # Same question as Phase 2: measurement or label?
 OVERVIEW_RESAMPLING: dict[str, str | None] = {
-    "dnbr": None,
-    "severity": None,
+    "dnbr": "average", #preserves physical meaning
+    "severity": "nearest", #averaging will create fake values
 }
 
 
@@ -115,8 +121,45 @@ def read_perimeter(path: str | Path, crs: str) -> tuple[gpd.GeoSeries, gpd.GeoSe
       mislabelled file can make pyproj return ``inf`` or raise something
       far less helpful than your message.
     """
-    raise NotImplementedError("Phase 5: write read_perimeter")
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"Perimeter file not found: {p}")
 
+    geom = gpd.read_file(p).geometry
+
+    if geom.crs is None:
+        raise ValueError(f"Perimeter file has no CRS: {p}")
+    valid_geom = geom[~geom.is_empty & geom.notna()]
+    if valid_geom.empty:
+        raise ValueError(f"Perimeter file has no geometries: {p}")
+
+    source_crs = geom.crs
+    source_bounds = valid_geom.total_bounds
+    if source_crs.to_epsg() == 4326:
+        sminx, sminy, smaxx, smaxy = source_bounds
+        if not (
+            -180 <= sminx <= 180
+            and -180 <= smaxx <= 180
+            and -90 <= sminy <= 90
+            and -90 <= smaxy <= 90
+        ):
+            raise ValueError(
+                f"Perimeter file CRS/coordinates are not plausible lon/lat in {source_crs}: {p}"
+            )
+    aoi_4326 = valid_geom.to_crs("EPSG:4326")
+
+    minx, miny, maxx, maxy = aoi_4326.total_bounds
+    if not (-180 <= minx <= 180 and -180 <= maxx <=
+      180 and -90 <= miny <= 90 and -90 <= maxy <= 90):
+          raise ValueError(
+              f"Perimeter file CRS/coordinates are not plausible lon/lat in {source_crs}: {p}"
+          )
+
+    perimeter_in_crs = aoi_4326.to_crs(crs)
+    assert_crs(aoi_4326, "EPSG:4326")
+    assert_crs(perimeter_in_crs, crs)
+
+    return aoi_4326, perimeter_in_crs
 
 # --------------------------------------------------------------------------
 # YOU WRITE: 2. the candidate scenes
@@ -133,8 +176,23 @@ def gather_items(config: FireConfig, aoi: gpd.GeoSeries) -> list[dict]:
       Call ``stac.search_items(...)`` through the module (not
       ``from burnsev.stac import search_items``) so the test's spy sees it.
     """
-    raise NotImplementedError("Phase 5: write gather_items")
+    if config.items is not None:
+        return stac.load_items(config.items)
 
+    pre_results = stac.search_items(
+        aoi=aoi,
+        start=config.pre_window[0],
+        end=config.pre_window[1],
+        max_cloud=config.max_cloud,
+    )
+    post_results = stac.search_items(
+        aoi=aoi,
+        start=config.post_window[0],
+        end=config.post_window[1],
+        max_cloud=config.max_cloud,
+    )
+
+    return pre_results + post_results
 
 # --------------------------------------------------------------------------
 # YOU WRITE: 3. the whole run
@@ -192,4 +250,143 @@ def run(config: FireConfig, *, now: datetime | None = None) -> Result:
       1-5 by hand. ``run`` is that script made into a function with
       inputs from ``config`` instead of constants.
     """
-    raise NotImplementedError("Phase 5: write run")
+    #read perimeter
+    aoi, perimeter = read_perimeter(config.perimeter, config.crs)
+
+    #gather items and select scenes
+    items = gather_items(config, aoi)
+    pre_items, post_items = stac.select_scenes(
+        items,
+        aoi,
+        config.fire_start,
+        config.fire_end,
+        max_cloud=config.max_cloud,
+    )
+
+
+    if not pre_items or not post_items:
+        raise ValueError(
+            f"No usable scenes found for fire {config.name} "
+            f"with max_cloud={config.max_cloud}"
+        )
+
+    #load bands and clean
+    ds = load_bands(
+        pre_items + post_items,
+        aoi=aoi,
+        crs=config.crs,
+        resolution=config.resolution,
+    )
+    if "time" not in ds.dims or ds.sizes["time"] != 2:
+        raise RuntimeError(
+            f"Expected 2 time steps, got {ds.sizes.get('time', 0)} "
+            f"for fire {config.name}"
+        )
+    
+    pre_ds = ds.isel(time=0)
+    post_ds = ds.isel(time=1)
+
+    #apply scale/offset and clean
+    nir_scale_offset = read_scale_offset(pre_items[0], NIR)
+    swir2_scale_offset = read_scale_offset(pre_items[0], SWIR2)
+    clean = clean_pair(
+        pre_ds,
+        post_ds,
+        {NIR: nir_scale_offset, SWIR2: swir2_scale_offset},
+        keep=config.keep,
+    )
+
+    dnbr_da = dnbr(clean.pre, clean.post)
+    classes_da = classify(dnbr_da, config.thresholds)
+
+    #Mask perimeter and compute areas
+    masked_classes = perimeter_mask(perimeter, classes_da)
+    n_classes = len(config.thresholds) + 1
+    area_report = class_areas(classes_da, masked_classes, n_classes=n_classes)
+
+    #Compute scalar fractions for logging and provenance.
+    total_pixels = int(classes_da.size)
+    valid_pixels = int(np.asarray(classes_da != NODATA_CLASS).sum())
+    masked_pixels = int(np.asarray(masked_classes).sum())
+    valid_fraction = float(valid_pixels / total_pixels) if total_pixels else 0.0
+    masked_fraction = float(masked_pixels / total_pixels) if total_pixels else 0.0
+
+    #Write output after steps 1-5 succeed
+    out_dir = Path(config.out_dir) / config.name
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    pre_id_tags = ",".join(sorted(item["id"] for item in pre_items))
+    post_id_tags = ",".join(sorted(item["id"] for item in post_items))
+    pre_ids = tuple(sorted(item["id"] for item in pre_items))
+    post_ids = tuple(sorted(item["id"] for item in post_items))
+    thresholds_tag = ",".join(str(t) for t in config.thresholds)
+
+    common_tags = {
+        "burnsev_version": package_version(),
+        "fire": config.name,
+        "pre_items": pre_id_tags,
+        "post_items": post_id_tags,
+        "thresholds": thresholds_tag,
+    }
+    severity_tags = common_tags.copy()
+    severity_tags["class_names"] = ",".join(CLASS_NAMES)
+
+    dnbr_path = out_dir / OUTPUT_NAMES["dnbr"]
+    severity_path = out_dir / OUTPUT_NAMES["severity"]
+    areas_path = out_dir / OUTPUT_NAMES["areas"]
+    provenance_path = out_dir / OUTPUT_NAMES["provenance"]
+
+    write_cog(
+        dnbr_da,
+        dnbr_path,
+        nodata=DNBR_NODATA,
+        overview_resampling=OVERVIEW_RESAMPLING["dnbr"],
+        tags=common_tags,
+    )
+    write_cog(
+        classes_da,
+        severity_path,
+        nodata=NODATA_CLASS,
+        overview_resampling=OVERVIEW_RESAMPLING["severity"],
+        tags=severity_tags,
+    )
+    write_area_csv(area_report, areas_path)
+
+    created = now if now is not None else datetime.now(timezone.utc)    
+    provenance = build_provenance(
+        config=config,
+        pre_items=pre_items,
+        post_items=post_items,
+        report=area_report,
+        created=created,
+        valid_fraction=valid_fraction,
+    )
+    write_json(provenance, provenance_path)
+
+    #Log the results
+    hectares_summary = ", ".join(
+        f"{name}={ha:.2f} ha"
+        for name, ha in zip(CLASS_NAMES, area_report.hectares)
+    )
+    logger.info(
+        "Completed %s | pre=[%s] post=[%s] | valid=%.4f masked=%.4f | %s",
+        config.name,
+        pre_id_tags,
+        post_id_tags,
+        valid_fraction,
+        masked_fraction,
+        hectares_summary,
+    )
+
+    #return the structured result
+    return Result(
+        out_dir=out_dir,
+        dnbr_path=dnbr_path,
+        severity_path=severity_path,
+        areas_path=areas_path,
+        provenance_path=provenance_path,
+        pre_ids=pre_ids,
+        post_ids=post_ids,
+        report=area_report,
+        valid_fraction=valid_fraction,
+    )

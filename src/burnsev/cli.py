@@ -26,6 +26,10 @@ What is done for you vs. what you write
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import logging
+import pathlib
+import sys
 from typing import Sequence
 
 from burnsev import pipeline  # call pipeline.run(...): a test patches it
@@ -63,8 +67,50 @@ def build_parser() -> argparse.ArgumentParser:
     * Should ``--fire`` use ``choices=sorted(FIRES)``? Try it and read the
       error message argparse produces for ``--fire nosuch``.
     """
-    raise NotImplementedError("Phase 5: write build_parser")
+    parser = argparse.ArgumentParser(
+        prog=PROG, 
+        description="Burn severity analysis"
+    )
 
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "--fire", 
+        choices=sorted(FIRES), 
+        help="The fire to analyze"
+     )
+    group.add_argument(
+        "--config", 
+        type=pathlib.Path, 
+        help="Path to the config file"
+    )
+    parser.add_argument(
+        "--perimeter", 
+        type=pathlib.Path, help="Override the perimeter file path"
+    )
+    parser.add_argument(
+        "--items", 
+        type=pathlib.Path, 
+      help="Override the items file"
+    )
+    parser.add_argument(
+        "--out", 
+        type=pathlib.Path, 
+        help="Override the output directory"
+    )
+    parser.add_argument(
+        "-v", 
+        "--verbose", 
+        action="store_true", 
+        help="Log at INFO level instead of WARNING"
+    )
+    parser.add_argument(
+        "--version", 
+        action="version", 
+        version=f"{PROG} {package_version()}", 
+        help="Show program's version number and exit"
+    )
+
+    return parser
 
 # --------------------------------------------------------------------------
 # YOU WRITE: 2. arguments -> FireConfig
@@ -83,7 +129,26 @@ def config_from_args(args: argparse.Namespace) -> FireConfig:
       config is unchanged. ``FireConfig`` is frozen: use
       ``dataclasses.replace``.
     """
-    raise NotImplementedError("Phase 5: write config_from_args")
+    if args.fire:
+        if args.fire not in FIRES:
+            raise ValueError(
+                f"Unknown fire '{args.fire}'. Known fires: {', '.join(sorted(FIRES))}"
+            )
+        config = FIRES[args.fire]
+    else:
+        config = load_config(args.config)
+
+    overrides = {}
+    if args.perimeter is not None:
+        overrides["perimeter"] = args.perimeter
+    if args.items is not None:
+        overrides["items"] = args.items
+    if args.out is not None:
+        overrides["out_dir"] = args.out
+    if overrides:
+        return dataclasses.replace(config, **overrides)
+    return config
+
 
 
 # --------------------------------------------------------------------------
@@ -119,4 +184,26 @@ def main(argv: Sequence[str] | None = None) -> int:
       then reinstall (``python -m pip install -e ".[dev]"``) so the
       ``burnsev`` command exists.
     """
-    raise NotImplementedError("Phase 5: write main")
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    logger = logging.basicConfig(
+        level=logging.INFO if args.verbose else logging.WARNING,
+        format="%(levelname)s: %(message)s",
+        stream=sys.stderr,
+        force=True,
+    )
+    try:
+        config = config_from_args(args)
+        paths = pipeline.run(config)
+    except USER_ERRORS as err:
+        parser.error(str(err))
+
+    for path in (
+        paths.dnbr_path,
+        paths.severity_path,
+        paths.areas_path,
+        paths.provenance_path,
+    ):
+        print(path)
+    return 0

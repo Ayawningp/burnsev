@@ -30,6 +30,8 @@ from datetime import datetime
 from importlib.metadata import version as _dist_version
 from pathlib import Path
 from typing import Iterator, Mapping, Sequence
+import csv
+import json
 
 import numpy as np  # noqa: F401  (you will need it)
 import rasterio  # noqa: F401  (you will need it)
@@ -238,8 +240,8 @@ def write_cog(
             tmp,
             "w",
             driver="COG",
-            height=gbox.shape.height,
-            width=gbox.shape.width,
+            height=gbox.shape[0],
+            width=gbox.shape[1],
             count=1,
             dtype=dtype,
             crs=gbox.crs.to_wkt(),
@@ -297,7 +299,30 @@ def write_area_csv(
       terminator is ``"\\r\\n"``; ``newline=""`` stops Windows adding
       another ``\\r`` on top.
     """
-    raise NotImplementedError("Phase 5: write write_area_csv")
+    if len(class_names) != len(report.hectares):
+        raise ValueError(
+            f"len(class_names)={len(class_names)} != len(report.hectares)={len(report.hectares)}"
+        )
+
+    target = Path(path)
+    with atomic_path(target) as tmp:
+        with tmp.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow(CSV_COLUMNS)
+            for cls_id, name in enumerate(class_names):
+                ha = float(report.hectares[cls_id])
+                frac = ha / report.perimeter_ha
+                writer.writerow([cls_id, name, f"{ha:.4f}", f"{frac:.4f}"])
+            writer.writerow(
+                [
+                    NODATA_CLASS,
+                    "not_measured",
+                    f"{report.masked_ha:.4f}",
+                    f"{report.masked_fraction:.4f}",
+                ]
+            )
+
+    return target
 
 
 # --------------------------------------------------------------------------
@@ -363,7 +388,59 @@ def build_provenance(
     * ``acquisition_date(item)`` from Phase 1 gives each item's date; all
       items in a group share one.
     """
-    raise NotImplementedError("Phase 5: write build_provenance")
+    #timezone aware check
+    if created.tzinfo is None or created.tzinfo.utcoffset(created) is None:
+        raise ValueError(f"created must be timezone-aware, got {created!r}")
+
+    #pre/post non-empty check
+    if not pre_items or not post_items:
+        raise ValueError("pre_items and post_items must be non-empty")
+
+    #area check
+    if len(class_names) != len(report.hectares):
+        raise ValueError(
+            f"len(class_names)={len(class_names)} != len(report.hectares)={len(report.hectares)}"
+        )
+
+    #create pre and post items
+    pre_ids = sorted(item["id"] for item in pre_items)
+    post_ids = sorted(item["id"] for item in post_items)
+
+    return {
+        "burnsev_version": version or package_version(),
+        "created": created.isoformat(),
+        "fire": {
+            "name": config.name,
+            "fire_start": config.fire_start.isoformat(),
+            "fire_end": config.fire_end.isoformat(),
+            "perimeter_file": Path(config.perimeter).name,
+            "perimeter_sha256": file_sha256(config.perimeter),
+        },
+          "scenes": {
+            "collection": COLLECTION,
+            "pre": pre_ids,
+            "post": post_ids,
+            "pre_date": acquisition_date(pre_items[0]).isoformat(),
+            "post_date": acquisition_date(post_items[0]).isoformat(),
+        },
+        "parameters": {
+            "thresholds": list(config.thresholds),
+            "scl_keep": list(config.keep),
+            "crs": str(config.crs),
+            "resolution": float(config.resolution),
+            "max_cloud": float(config.max_cloud),
+        },
+        "results": {
+            "valid_fraction": float(valid_fraction),
+            "perimeter_ha": float(report.perimeter_ha),
+            "masked_ha": float(report.masked_ha),
+            "masked_fraction": float(report.masked_fraction),
+            "hectares": {
+                name: float(report.hectares[class_id])
+                for class_id, name in enumerate(class_names)
+            },
+        },
+    }
 
 
 def write_json(obj: dict, path: str | Path) -> Path:
@@ -376,4 +453,11 @@ def write_json(obj: dict, path: str | Path) -> Path:
     * Writing the same ``obj`` twice gives byte-identical files.
     * Returns ``Path(path)``.
     """
-    raise NotImplementedError("Phase 5: write write_json")
+    target = Path(path)
+
+    with atomic_path(path) as tmp:
+        with tmp.open("w", encoding="utf-8", newline="\n") as f:
+            json.dump(obj, f, indent=2, sort_keys=True, ensure_ascii=False)
+            f.write("\n")
+
+    return target

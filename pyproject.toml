@@ -23,6 +23,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
+[project.scripts]
+burnsev = "burnsev.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
