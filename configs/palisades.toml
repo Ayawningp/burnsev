@@ -1,0 +1,11 @@
+# Palisades fire, Jan 2025: the same run as `burnsev --fire palisades`.
+# Relative paths are relative to THIS file (load_config resolves them), so
+# the notebook (cwd notebooks/) and the CLI (cwd repo root) agree.
+# tests/test_notebook.py checks this file matches config.FIRES["palisades"].
+name = "palisades"
+perimeter = "../data/palisades_perimeter.geojson"
+out_dir = "../outputs"
+fire_start = 2025-01-07
+fire_end = 2025-01-31
+pre_window = [2024-12-01, 2025-01-06]
+post_window = [2025-02-01, 2025-02-28]   # initial assessment

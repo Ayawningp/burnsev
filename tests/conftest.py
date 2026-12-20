@@ -88,6 +88,12 @@ SYN_DATES = {
     "2024-12-28": {"nir08": 3000, "swir22": 1500},
     "2025-02-06": {"nir08": 1500, "swir22": 3000},
 }
+# Phase 6: true-colour bands for the demo notebook. Vegetation before
+# (dark, a little greener), a brighter grey-brown scar after.
+SYN_RGB = {
+    "2024-12-28": {"red": 1300, "green": 1500, "blue": 1250},
+    "2025-02-06": {"red": 2600, "green": 2400, "blue": 2200},
+}
 SCL_CLASSES = (4, 8)
 COG_TYPE = "image/tiff; application=geotiff; profile=cloud-optimized"
 
@@ -163,8 +169,9 @@ def synthetic_scene(tmp_path_factory):
             w = int((bounds[2] - bounds[0]) // S2_RES)
             h = int((bounds[3] - bounds[1]) // S2_RES)
             hrefs = {}
-            for band in ("nir08", "swir22", "scl"):
-                data = _scl_checkerboard(bounds) if band == "scl" else np.full((h, w), refl[band], "uint16")
+            dn = {**refl, **SYN_RGB[day]}
+            for band in ("nir08", "swir22", "scl", "red", "green", "blue"):
+                data = _scl_checkerboard(bounds) if band == "scl" else np.full((h, w), dn[band], "uint16")
                 hrefs[band] = root / f"{tile}_{day}_{band}.tif"
                 _write_cog(hrefs[band], data, bounds)
             when = f"{day}T18:45:{k * 20:02d}Z"  # same overpass, 20 s apart
@@ -177,6 +184,7 @@ def synthetic_scene(tmp_path_factory):
         "aoi_utm": aoi_utm,           # what the tests measure against
         "dates": list(SYN_DATES),
         "values": SYN_DATES,
+        "rgb": SYN_RGB,
         "missing_dir": root / "does_not_exist",
     }
 
