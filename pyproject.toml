@@ -18,6 +18,9 @@ dependencies = [
     "odc-stac>=0.3.10",
     "xarray>=2023.1",
     "dask[array]>=2023.1",
+    # Phase 7+: tabular outputs (confusion / fact tables) as Parquet
+    "pandas>=2",
+    "pyarrow>=14",
 ]
 
 [project.optional-dependencies]
