@@ -22,19 +22,19 @@ labels = ["none", "damaged", "destroyed"]
 skip = ["Inaccessible"]
 
 # DINS `DAMAGE` values -> agreement class. These are the published DINS
-# categories as far as I know: CHECK them against the values in your actual
+# categories, checked against the Palisades download. CHECK them again against the values in your actual
 # download (`gdf["DAMAGE"].value_counts()`) and adjust. A first suggestion,
 # your call:
 [reference]
 "No Damage" = "none"
-"Affected (1-9%)" = "damaged"
+"Affected (>0-10%)" = "damaged"
 "Minor (10-25%)" = "damaged"
-"Major (26-50%)" = "damaged"
+"Major (25-50%)" = "damaged"
 "Destroyed (>50%)" = "destroyed"
 
 # burnsev class id (severity.CLASS_NAMES) -> agreement class. YOUR DECISION:
 # fill every "" with one of `labels`.
-#Residential Parcels are viewed as undamaged by dNBR
+# Residential Parcels are viewed as undamaged by dNBR
 [predicted]
 0 = "none"  # unburned_or_regrowth
 1 = "damaged"  # low
