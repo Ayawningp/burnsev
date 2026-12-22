@@ -551,3 +551,22 @@ def test_real_dins_fixture_is_fully_crosswalked():
     assert 20 <= len(gdf) <= 200  # "a few dozen": small enough to commit
     labels = apply_crosswalk(gdf["DAMAGE"], cw.reference, missing=cw.skip)
     assert labels.notna().any()
+
+
+# ============================================================ regression gates (review, Dec 21)
+
+def test_groups_do_not_swallow_real_errors():
+    """Only 'zero measurable points' may skip a group. A bad label in one
+    group must raise, not silently drop that group (the groups would then
+    no longer sum to the overall matrix)."""
+    ref = pd.Series(["none", "low", "typo"], dtype="string")
+    pred = pd.Series(["none", "low", "low"], dtype="string")
+    g = pd.Series(["a", "a", "b"])
+    with pytest.raises(ValueError, match="typo"):
+        accuracy_by_group(ref, pred, g, LABELS)
+
+
+def test_sample_rejects_transposed_raster():
+    """(x, y) order is 2-D and integer but samples the wrong pixel."""
+    with pytest.raises(TypeError):
+        sample_classes(points_utm(), class_raster().transpose("x", "y"))

@@ -241,8 +241,8 @@ def sample_classes(points: gpd.GeoDataFrame, classes: xr.DataArray) -> pd.Series
     if classes.odc.crs is None:
         raise CRSMismatchError("classes raster has no CRS")
 
-    if classes.ndim != 2 or not np.issubdtype(classes.dtype, np.integer):
-        raise TypeError("classes must be a 2-D integer array")
+    if classes.dims != ("y", "x") or not np.issubdtype(classes.dtype, np.integer):
+        raise TypeError("classes must be a 2-D ('y', 'x') integer array")
     if points.geom_type.nunique() != 1 or points.geom_type.iloc[0] != "Point":
         raise ValueError("all geometries must be Points")
 
@@ -539,12 +539,12 @@ def accuracy_by_group(
         group_reference = reference[group_mask]
         group_predicted = predicted[group_mask]
 
-        try:
-            report = accuracy_report(group_reference, group_predicted, labels)
-            result[str(group_value)] = report
-        except ValueError:
-            # Skip groups with zero measurable points
+        #Skip only when there are zero measurable (non-missing) pairs
+        measurable_count = int((group_reference.notna() & group_predicted.notna()).sum())
+        if measurable_count == 0:
             continue
+
+        result[str(group_value)] = accuracy_report(group_reference, group_predicted, labels)
 
     return result
 

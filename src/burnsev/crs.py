@@ -88,5 +88,5 @@ def map_to_pixel(transform, x, y) -> (row, col):
     """Convert (x, y) map coordinates to containing 0-based (row, col) integer indices.
 
     Uses the inverse affine matrix so it works for both north-up and rotated rasters."""
-    col_f, row_f = ~transform * (x,y)
+    col_f, row_f = ~transform @ (x,y)
     return (int(math.floor(row_f)), int(math.floor(col_f)))
