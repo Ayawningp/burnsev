@@ -1,0 +1,29 @@
+# Phase 8 crosswalk: CAL FIRE DINS <-> the FOUR Parks et al. (2014) classes.
+#
+# crosswalk_dins.toml maps the five EFFIS classes. The Parks thresholds give
+# four, so class 3 means something else here ("high", not "moderate_high").
+#
+# Same rule as Phase 7: fill in [predicted] and commit it BEFORE you run the
+# sweep, or you are tuning the mapping to the result.
+# tests/test_sensitivity.py::test_repo_parks_crosswalk_is_filled_in fails until then.
+#
+# Keep `labels`, `skip` and [reference] identical to crosswalk_dins.toml.
+# Otherwise the agreement numbers of the two schemes are not comparable
+# (a test checks this too).
+
+labels = ["none", "damaged", "destroyed"]
+skip = ["Inaccessible"]
+
+[reference]
+"No Damage" = "none"
+"Affected (>0-10%)" = "damaged"
+"Minor (10-25%)" = "damaged"
+"Major (25-50%)" = "damaged"
+"Destroyed (>50%)" = "destroyed"
+
+# sensitivity.PARKS_CLASSES id -> agreement class. YOUR DECISION.
+[predicted]
+0 = "none"  # unchanged
+1 = "damaged"  # low
+2 = "damaged"  # moderate
+3 = "destroyed"  # high

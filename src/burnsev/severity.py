@@ -197,6 +197,10 @@ def classify(
 
     #Trap 2:(NaN) Prevent Nan Pixels coming out as 0
     out = classes.where(dnbr.notnull(), NODATA_CLASS).astype("uint8")
+    # Trap 3: attrs ride along through arithmetic, so the raw bands' "nodata = 0"
+    # would reach the classes, where 0 means "unburned". Replace it (on a copy:
+    # assign_attrs never touches dnbr's attrs).
+    out = out.assign_attrs(nodata=NODATA_CLASS)
     out.name = "burn_severity"
     return out
 

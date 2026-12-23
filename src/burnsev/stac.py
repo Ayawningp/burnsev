@@ -240,3 +240,44 @@ def select_scenes(
     post_items = sorted(usable_groups[best_post_date][1], key=lambda it: it["id"])
 
     return pre_items, post_items
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: Phase 8, the runner-up post-fire scenes
+# --------------------------------------------------------------------------
+
+def post_candidates(
+    items: Sequence[dict],
+    aoi,
+    fire_start: date,
+    fire_end: date | None = None,
+    *,
+    n: int = 2,
+    max_cloud: float = 20.0,
+) -> list[list[dict]]:
+    """The ``n`` best post-fire scenes, best first, each a list of items.
+
+    Rules
+    -----
+    * Element 0 is exactly the post scene ``select_scenes`` returns; element
+      1 is what it would return if that date didn't exist, and so on.
+    * ``n < 1`` -> ``ValueError``. Fewer than ``n`` usable dates ->
+      ``NoSceneError``. ``items`` is not mutated.
+
+    Hint: don't copy the selection rules. Call ``select_scenes``, drop every
+    item of the date it chose (``acquisition_date``), call it again.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+
+    remaining_items = list(items)
+    result: list[list[dict]] = []
+    for _ in range(n):
+        # Raises NoSceneError once fewer than n usable post dates remain.
+        _, post = select_scenes(remaining_items, aoi, fire_start, fire_end, max_cloud=max_cloud)
+        result.append(post)
+        # Drop every item of the chosen date, not just the chosen tiles.
+        post_date = acquisition_date(post[0])
+        remaining_items = [it for it in remaining_items if acquisition_date(it) != post_date]
+
+    return result
