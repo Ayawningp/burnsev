@@ -59,13 +59,19 @@ from burnsev.validate import (
     Crosswalk,
     accuracy_by_group,
     accuracy_report,
+    INCIDENT_COL,
     apply_crosswalk,
+    clip_to_perimeter,
     confusion,
+    fact_table,
     flag_within,
     load_crosswalk,
     load_reference,
+    open_classes,
     sample_classes,
+    select_incident,
     to_fact_confusion,
+    validate_points,
     write_parquet,
 )
 
@@ -570,3 +576,318 @@ def test_sample_rejects_transposed_raster():
     """(x, y) order is 2-D and integer but samples the wrong pixel."""
     with pytest.raises(TypeError):
         sample_classes(points_utm(), class_raster().transpose("x", "y"))
+
+
+# ============================================================ 8. open_classes (live run)
+
+def write_class_tif(path, arr=CLASSES4, crs=UTM, nodata=NODATA_CLASS, count=1):
+    import rasterio
+
+    profile = dict(
+        driver="GTiff", height=arr.shape[0], width=arr.shape[1], count=count,
+        dtype=str(arr.dtype), transform=Affine(RES, 0, X0, 0, -RES, Y0),
+    )
+    if crs is not None:
+        profile["crs"] = crs
+    if nodata is not None:
+        profile["nodata"] = nodata
+    with rasterio.open(path, "w", **profile) as dst:
+        for b in range(1, count + 1):
+            dst.write(arr, b)
+    return path
+
+
+def test_open_classes_roundtrip(tmp_path):
+    da = open_classes(write_class_tif(tmp_path / "severity.tif"))
+    assert da.dims == ("y", "x") and da.dtype == np.uint8
+    assert da.odc.geobox == class_raster().odc.geobox
+    np.testing.assert_array_equal(da.values, CLASSES4)  # 255 stays 255
+
+
+def test_open_classes_feeds_sample_classes(tmp_path):
+    """The live path gives the same answer as the in-memory raster."""
+    da = open_classes(write_class_tif(tmp_path / "severity.tif"))
+    pd.testing.assert_series_equal(
+        sample_classes(points_utm(), da), sample_classes(points_utm(), class_raster())
+    )
+
+
+def test_open_classes_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError, match="nope.tif"):
+        open_classes(tmp_path / "nope.tif")
+
+
+def test_open_classes_no_crs(tmp_path):
+    with pytest.raises(CRSMismatchError):
+        open_classes(write_class_tif(tmp_path / "s.tif", crs=None))
+
+
+@pytest.mark.parametrize("nodata", [None, 0], ids=["unset", "zero"])
+def test_open_classes_wrong_nodata(tmp_path, nodata):
+    with pytest.raises(ValueError):
+        open_classes(write_class_tif(tmp_path / "s.tif", nodata=nodata))
+
+
+def test_open_classes_rejects_float(tmp_path):
+    path = write_class_tif(tmp_path / "dnbr.tif", arr=CLASSES4.astype("float32"), nodata=255.0)
+    with pytest.raises(TypeError):
+        open_classes(path)
+
+
+def test_open_classes_rejects_multiband(tmp_path):
+    with pytest.raises(ValueError):
+        open_classes(write_class_tif(tmp_path / "s.tif", count=2))
+
+
+# ============================================================ 9. select_incident
+
+# Perimeter: the left half of the raster (cols 0-1), handed over in EPSG:4326
+# like the real perimeter file.
+PERIM = gpd.GeoDataFrame(geometry=[box(X0, Y0 - 80, X0 + 40, Y0)], crs=UTM).to_crs(4326)
+
+
+def dins_like():
+    """Four points, every combination of (right name?) x (inside perimeter?),
+    in a third CRS (California Albers, like the real download)."""
+    gdf = gpd.GeoDataFrame(
+        {
+            INCIDENT_COL: ["Palisades", "Palisades", "Woolsey", "Woolsey"],
+            "DAMAGE": ["Destroyed", "Minor", "Destroyed", "No Damage"],
+        },
+        geometry=[
+            Point(*centre(1, 0)),  # Palisades, inside   -> kept
+            Point(*centre(1, 3)),  # Palisades, outside  -> dropped (geocode error)
+            Point(*centre(2, 1)),  # Woolsey, inside     -> dropped (earlier fire)
+            Point(*centre(0, 3)),  # Woolsey, outside    -> dropped
+        ],
+        index=pd.Index([10, 11, 12, 13], name="fid"),
+        crs=UTM,
+    )
+    return gdf.to_crs(6414)
+
+
+def test_select_incident_needs_both_filters():
+    pts = dins_like()
+    out = select_incident(pts, PERIM, name="Palisades")
+    assert out.index.tolist() == [10]
+    assert out.crs == pts.crs  # still in the points' CRS
+    assert out.geom_equals(pts.loc[[10]]).all()
+
+
+def test_select_incident_boundary_counts_as_inside():
+    pts = gpd.GeoDataFrame(
+        {INCIDENT_COL: ["Palisades"]}, geometry=[Point(X0 + 40, Y0 - 30)], crs=UTM
+    )  # exactly on the perimeter's east edge
+    perim_utm = PERIM.to_crs(UTM)
+    assert len(select_incident(pts, perim_utm, name="Palisades")) == 1
+
+
+def test_select_incident_does_not_touch_inputs():
+    pts, perim = dins_like(), PERIM.copy()
+    before = pts.copy()
+    select_incident(pts, perim, name="Palisades")
+    assert pts.crs == before.crs and pts.equals(before)
+    assert perim.crs.to_epsg() == 4326
+
+
+def test_select_incident_no_match_raises():
+    with pytest.raises(ValueError, match="palisades"):
+        select_incident(dins_like(), PERIM, name="palisades")  # wrong case
+
+
+def test_select_incident_missing_column():
+    with pytest.raises(ValueError, match="FIRE_NAME"):
+        select_incident(dins_like(), PERIM, name="Palisades", name_col="FIRE_NAME")
+
+
+def test_select_incident_requires_crs():
+    no_crs = PERIM.set_crs(None, allow_override=True)
+    with pytest.raises(CRSMismatchError):
+        select_incident(dins_like(), no_crs, name="Palisades")
+
+
+# ============================================================ 10. validate_points / 11. fact_table
+
+def test_validate_points_reproduces_hand_matrix():
+    reports = validate_points(points_utm().to_crs(4326), class_raster(), TEST_CROSSWALK, label_col="DAMAGE")
+    assert list(reports) == ["all"]
+    rep = reports["all"]
+    pd.testing.assert_frame_equal(rep.matrix, EXPECTED_MATRIX)
+    assert (rep.n_measurable, rep.n_unmeasurable, rep.n_excluded) == (7, 2, 1)
+
+
+def test_validate_points_with_groups():
+    reports = validate_points(points_utm(), class_raster(), TEST_CROSSWALK, label_col="DAMAGE", groups=groups())
+    assert list(reports) == ["all", "urban", "wildland"]
+    pd.testing.assert_frame_equal(reports["urban"].matrix + reports["wildland"].matrix, reports["all"].matrix)
+
+
+def test_validate_points_group_named_all_raises():
+    g = groups().replace({"urban": "all"})
+    with pytest.raises(ValueError):
+        validate_points(points_utm(), class_raster(), TEST_CROSSWALK, label_col="DAMAGE", groups=g)
+
+
+def test_fact_table_combines_reports(tmp_path):
+    reports = validate_points(points_utm(), class_raster(), TEST_CROSSWALK, label_col="DAMAGE", groups=groups())
+    fact = fact_table(reports, fire_id="synthetic", reference_source="dins")
+    assert tuple(fact.columns) == FACT_CONFUSION_COLUMNS
+    assert fact.index.equals(pd.RangeIndex(len(fact)))
+    assert len(fact) == 3 * len(LABELS) ** 2
+    assert fact.groupby("group", sort=False)["count"].sum().to_dict() == {"all": 7, "urban": 4, "wildland": 3}
+    back = pd.read_parquet(write_parquet(fact, tmp_path / "fact_confusion.parquet"))
+    # pandas 3 reads Parquet text back as its str dtype, not object: compare values
+    pd.testing.assert_frame_equal(back, fact, check_dtype=False)
+    assert back["count"].dtype == np.int64
+
+
+def test_fact_table_empty_raises():
+    with pytest.raises(ValueError):
+        fact_table({}, fire_id="x", reference_source="dins")
+
+
+# ============================================================ 12. clip_to_perimeter
+
+# A triangular perimeter (right angle at the origin, legs 300 m) and four
+# 50 m "census blocks", built in UTM metres, then stored the way SILVIS
+# stores them (EPSG:5070 Albers shapefile) while the perimeter arrives in
+# EPSG:4326, like data/palisades_perimeter.geojson.
+#
+#      300 +\
+#          |  \      C (230..280): inside the triangle's bounding box,
+#          |    \        but past the hypotenuse -> dropped
+#          |  B   \  B (120..200): straddles the hypotenuse -> kept WHOLE
+#          |        \
+#          | A        \  A (20..70): fully inside -> kept
+#        0 +-----------+ 300          D: 1 km away, outside the bbox -> dropped
+from shapely.geometry import Polygon  # noqa: E402
+
+WUI_CRS = 5070
+TRI = gpd.GeoDataFrame(
+    geometry=[Polygon([(X0, Y0 - 300), (X0 + 300, Y0 - 300), (X0, Y0)])], crs=UTM
+)
+BLOCKS = {
+    "A": (20, 20, 70, 70),
+    "B": (120, 120, 200, 200),
+    "C": (230, 230, 280, 280),
+    "D": (1000, 1000, 1050, 1050),
+}
+
+
+def block_geom(x0, y0, x1, y1):
+    # offsets are measured from the triangle's right-angle corner (X0, Y0-300)
+    return box(X0 + x0, Y0 - 300 + y0, X0 + x1, Y0 - 300 + y1)
+
+
+@pytest.fixture
+def wui_file(tmp_path):
+    gdf = gpd.GeoDataFrame(
+        {
+            "BLK20": list(BLOCKS),
+            "WUICLASS_2": ["High_Dens_Interface", "Med_Dens_Intermix", "Uninhabited_Veg", "Water"],
+            "HU2020": [120, 40, 0, 0],
+        },
+        geometry=[block_geom(*b) for b in BLOCKS.values()],
+        crs=UTM,
+    ).to_crs(WUI_CRS)
+    path = tmp_path / "wui.shp"
+    gdf.to_file(path)
+    return path
+
+
+def perimeter_4326():
+    return TRI.to_crs(4326)
+
+
+def clip(path, **kw):
+    kw.setdefault("columns", ["BLK20", "WUICLASS_2"])
+    return clip_to_perimeter(path, perimeter_4326(), **kw)
+
+
+def test_clip_keeps_touching_blocks_whole(wui_file):
+    out = clip(wui_file)
+    assert sorted(out["BLK20"]) == ["A", "B"]  # C is in the bbox but not the triangle
+    src = gpd.read_file(wui_file).set_index("BLK20")
+    for blk in ("A", "B"):
+        got = out.set_index("BLK20").geometry[blk]
+        assert got.area == pytest.approx(src.geometry[blk].area)  # B not cut at the hypotenuse
+        assert got.equals_exact(src.geometry[blk], tolerance=1e-6)
+
+
+def test_clip_returns_file_crs_and_clean_index(wui_file):
+    out = clip(wui_file)
+    assert out.crs.to_epsg() == WUI_CRS  # the file's CRS, not the perimeter's
+    assert out.index.equals(pd.RangeIndex(len(out)))
+
+
+def test_clip_columns_and_rename(wui_file):
+    out = clip(wui_file, rename={"WUICLASS_2": "wui_class_2020"})
+    assert list(out.columns) == ["BLK20", "wui_class_2020", "geometry"]  # HU2020 not read
+    assert set(out["wui_class_2020"]) == {"High_Dens_Interface", "Med_Dens_Intermix"}
+
+
+def test_clip_unknown_column_raises(wui_file):
+    with pytest.raises(ValueError, match="WUICLASS_3"):
+        clip(wui_file, columns=["BLK20", "WUICLASS_3"])
+
+
+def test_clip_rename_key_must_be_a_column(wui_file):
+    with pytest.raises(ValueError, match="HU2020"):
+        clip(wui_file, rename={"HU2020": "housing"})
+
+
+def test_clip_reads_with_bbox_in_file_crs(wui_file, monkeypatch):
+    """Gate: the file is read through a bbox, in the file's own units (metres
+    in EPSG:5070), not the perimeter's degrees."""
+    calls = []
+    real = gpd.read_file
+
+    def spy(*args, **kwargs):
+        calls.append(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(gpd, "read_file", spy)
+    clip(wui_file)
+    boxed = [c["bbox"] for c in calls if c.get("bbox") is not None]
+    assert boxed, "read the features with gpd.read_file(..., bbox=...)"
+    tri_5070 = TRI.to_crs(WUI_CRS).total_bounds
+    np.testing.assert_allclose(boxed[-1], tri_5070, atol=1.0)
+    assert any(c.get("columns") for c in calls if c.get("bbox") is not None), "pass columns= too"
+
+
+def test_clip_no_overlap_raises(wui_file):
+    far = gpd.GeoDataFrame(geometry=[box(-120.0, 37.0, -119.99, 37.01)], crs=4326)
+    with pytest.raises(ValueError):
+        clip_to_perimeter(wui_file, far, columns=["BLK20"])
+
+
+def test_clip_bbox_hit_but_nothing_touches_raises(wui_file):
+    # a sliver just past C's corner: inside C's bbox overlap region, touching no block
+    tiny = gpd.GeoDataFrame(geometry=[block_geom(285, 285, 290, 290)], crs=UTM).to_crs(4326)
+    with pytest.raises(ValueError):
+        clip_to_perimeter(wui_file, tiny, columns=["BLK20"])
+
+
+def test_clip_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError, match="nope.shp"):
+        clip_to_perimeter(tmp_path / "nope.shp", perimeter_4326(), columns=["BLK20"])
+
+
+def test_clip_file_without_crs(wui_file):
+    wui_file.with_suffix(".prj").unlink()
+    with pytest.raises(CRSMismatchError):
+        clip(wui_file)
+
+
+def test_clip_perimeter_without_crs(wui_file):
+    bad = perimeter_4326().set_crs(None, allow_override=True)
+    with pytest.raises(CRSMismatchError):
+        clip_to_perimeter(wui_file, bad, columns=["BLK20"])
+
+
+def test_clip_does_not_touch_perimeter(wui_file):
+    per = perimeter_4326()
+    before = per.copy()
+    clip_to_perimeter(wui_file, per, columns=["BLK20"])
+    assert per.crs.to_epsg() == 4326 and per.geom_equals(before).all()
+

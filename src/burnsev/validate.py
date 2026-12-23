@@ -39,6 +39,8 @@ What is done for you vs. what you write
 * YOU WRITE: ``load_reference``, ``sample_classes``, ``apply_crosswalk``,
   ``confusion``, ``accuracy_report``, ``flag_within``,
   ``accuracy_by_group``, ``to_fact_confusion``.
+* Live run (scripts/validate_palisades.py) — YOU WRITE: ``open_classes``,
+  ``select_incident``, ``validate_points``, ``fact_table``.
 
 Everything here computes: a few thousand points is small. Do not load a
 full raster to sample a handful of points, though: index the pixels you need.
@@ -52,9 +54,13 @@ from typing import Mapping, NamedTuple, Sequence
 import geopandas as gpd
 import numpy as np  # noqa: F401  (you will need it)
 import pandas as pd
+import pyogrio
+import rasterio
 import xarray as xr
 
 import odc.geo.xr  # noqa: F401  (registers the .odc accessor)
+from odc.geo.geobox import GeoBox  # noqa: F401  (you will need it)
+from odc.geo.xr import wrap_xr  # noqa: F401  (you will need it)
 
 from burnsev.crs import CRSMismatchError, assert_crs, map_to_pixel  # noqa: F401
 from burnsev.output import atomic_path
@@ -599,3 +605,293 @@ def write_parquet(df: pd.DataFrame, path: str | Path) -> Path:
     with atomic_path(path) as tmp:
         df.to_parquet(tmp, index=False, engine="pyarrow")
     return path
+
+
+# ==========================================================================
+# Live run: from files on disk to the fact table
+# (used by scripts/validate_palisades.py; tested offline in test_validate.py)
+# ==========================================================================
+
+INCIDENT_COL = "INCIDENTNAME"  # DINS column naming the fire each point belongs to
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 8. re-open the Phase 5 severity raster
+# --------------------------------------------------------------------------
+
+def open_classes(path: str | Path) -> xr.DataArray:
+    """Read ``severity.tif`` back into the DataArray ``sample_classes`` expects.
+
+    Rules
+    -----
+    * ``path`` does not exist -> ``FileNotFoundError`` naming it.
+    * No CRS in the file -> ``CRSMismatchError``.
+    * Exactly one band, else ``ValueError``.
+    * dtype must be ``uint8``, else ``TypeError`` (dnbr.tif opened by
+      mistake is float32).
+    * The file's nodata must be exactly ``NODATA_CLASS`` (255), else
+      ``ValueError``: a file with nodata unset, or set to 0, would turn
+      NoData pixels into a real class or class 0 into NoData.
+    * Result: 2-D ``(y, x)`` uint8 DataArray on the file's grid
+      (``.odc.geobox`` has the file's transform, shape and CRS), values
+      unchanged (255 stays 255, no masking to NaN).
+
+    Hints
+    -----
+    * ``with rasterio.open(path) as src``: ``src.count``, ``src.dtypes``,
+      ``src.nodata``, ``src.crs``, ``src.transform``, ``src.read(1)``.
+    * ``GeoBox(shape, transform, crs)`` then ``wrap_xr(array, geobox)``.
+      ``src.crs.to_wkt()`` is the safest way to hand rasterio's CRS to odc.
+    * Read inside the ``with`` block: the array must not depend on an open
+      file handle afterwards.
+    """
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist")
+
+    with rasterio.open(path) as src:
+        if src.count != 1:
+            raise ValueError(f"{path} must have exactly one band, got {src.count}")
+        if src.dtypes[0] != "uint8":
+            raise TypeError(f"{path} must have dtype uint8, got {src.dtypes[0]}")
+        if src.nodata != NODATA_CLASS:
+            raise ValueError(f"{path} must have nodata value {NODATA_CLASS}, got {src.nodata}")
+        if src.crs is None:
+            raise CRSMismatchError(f"{path} has no CRS")
+
+        data = src.read(1)
+        geobox = GeoBox(shape=data.shape, affine=src.transform, crs=src.crs.to_wkt())
+
+    da = wrap_xr(data, geobox)
+    da.attrs["nodata"] = NODATA_CLASS
+    return da
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 9. pick out one fire's points
+# --------------------------------------------------------------------------
+
+def select_incident(
+    points: gpd.GeoDataFrame,
+    perimeter: gpd.GeoDataFrame,
+    *,
+    name: str,
+    name_col: str = INCIDENT_COL,
+) -> gpd.GeoDataFrame:
+    """The points that belong to fire ``name`` AND lie inside its perimeter.
+
+    The statewide DINS file holds many fires. Either filter alone is wrong:
+    * name only: keeps points geocoded far outside the fire (address errors);
+    * perimeter only: keeps points from an EARLIER fire that burned the same
+      ground (Woolsey 2018 near Malibu), compared against a 2025 map.
+
+    Rules
+    -----
+    * Both must have a CRS, else ``CRSMismatchError``.
+    * Reproject the PERIMETER to the points' CRS (one polygon, cheaper than
+      thousands of points), then ``assert_crs`` before the spatial test.
+    * ``name_col`` missing -> ``ValueError`` naming it. Name match is exact.
+    * Inside = within or on the boundary (same as ``flag_within``).
+    * No point passes both filters -> ``ValueError`` (almost always a typo
+      in ``name`` or the wrong file).
+    * Result: the matching rows unchanged, in the points' CRS, original
+      index kept. Caller's GeoDataFrame not modified.
+
+    Hint: build two boolean masks and combine them. You can reuse
+    ``flag_within`` for the spatial one.
+    """
+    #both must have a CRS
+    if points.crs is None or perimeter.crs is None:
+        raise CRSMismatchError("Both points and perimeter must have a CRS")
+
+    #name_col must exist in points
+    if name_col not in points.columns:
+        raise ValueError(f"points GeoDataFrame has no column {name_col!r}")
+
+    # Filter by name
+    name_mask = points[name_col] == name
+
+    # Reproject perimeter to points' CRS
+    perimeter_reproj = perimeter.to_crs(points.crs)
+    assert_crs(perimeter_reproj, points.crs)
+
+    # Flag points within the perimeter
+    within_mask = flag_within(points, perimeter_reproj)
+
+    # Combine masks
+    combined_mask = name_mask & within_mask
+
+    if not combined_mask.any():
+        raise ValueError(f"No points found for fire '{name}' within its perimeter")
+
+    return points[combined_mask].copy()
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 10. the whole chain for one fire
+# --------------------------------------------------------------------------
+
+def validate_points(
+    points: gpd.GeoDataFrame,
+    classes: xr.DataArray,
+    crosswalk: Crosswalk,
+    *,
+    label_col: str,
+    groups: pd.Series | None = None,
+) -> dict[str, AccuracyReport]:
+    """sample -> crosswalk both sides -> reports, overall and per group.
+
+    Rules
+    -----
+    * Predicted side: ``sample_classes`` then ``apply_crosswalk`` with
+      ``missing=UNMEASURABLE``. Reference side: ``points[label_col]`` with
+      ``missing=crosswalk.skip``.
+    * Key ``"all"`` is always present: the report over every point.
+    * With ``groups`` (same index as ``points``), add one key per group from
+      ``accuracy_by_group``. A group literally named ``"all"`` ->
+      ``ValueError`` (it would overwrite the overall report).
+    * Key order: ``"all"`` first, then the groups sorted.
+    """
+    # Sample predicted classes
+    predicted_classes = sample_classes(points, classes)
+
+    # Apply crosswalk to predicted classes
+    predicted_agreement = apply_crosswalk(predicted_classes, crosswalk.predicted, missing=UNMEASURABLE)
+
+    # Apply crosswalk to reference labels
+    reference_labels = points[label_col]
+    reference_agreement = apply_crosswalk(reference_labels, crosswalk.reference, missing=crosswalk.skip)
+
+    # Compute overall accuracy report
+    overall_report = accuracy_report(reference_agreement, predicted_agreement, crosswalk.labels)
+
+    reports = {"all": overall_report}
+
+    # If groups are provided, compute accuracy by group
+    if groups is not None:
+        if "all" in groups.unique():
+            raise ValueError("Group name 'all' is reserved for the overall report")
+        group_reports = accuracy_by_group(reference_agreement, predicted_agreement, groups.astype(str), crosswalk.labels)
+        reports.update(group_reports)
+
+    return reports
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 11. reports -> one fact table
+# --------------------------------------------------------------------------
+
+def fact_table(
+    reports: Mapping[str, AccuracyReport], *, fire_id: str, reference_source: str
+) -> pd.DataFrame:
+    """Concatenate ``to_fact_confusion`` for every report, group = its key.
+
+    Rules: columns ``FACT_CONFUSION_COLUMNS``; a fresh 0..n-1 index (no
+    duplicated index from the parts); empty ``reports`` -> ``ValueError``.
+
+    Power BI note: the "all" rows and the group rows are the SAME points
+    counted twice. A measure summing ``count`` must filter ``group`` to one
+    value ("all", or a set of non-overlapping groups) or it double-counts.
+    """
+    if not reports:
+        raise ValueError("No reports provided")
+
+    fact_tables = []
+    for group, report in reports.items():
+        fact_df = to_fact_confusion(report, fire_id=fire_id, reference_source=reference_source, group=group)
+        fact_tables.append(fact_df)
+
+    combined_fact_table = pd.concat(fact_tables, ignore_index=True)
+
+    return combined_fact_table
+
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 12. cut a statewide polygon layer down to one fire
+# --------------------------------------------------------------------------
+
+def clip_to_perimeter(
+    path: str | Path,
+    perimeter: gpd.GeoDataFrame,
+    *,
+    columns: Sequence[str],
+    rename: Mapping[str, str] | None = None,
+) -> gpd.GeoDataFrame:
+    """The polygons of a large file that touch the perimeter, kept whole.
+
+    Used once per fire to turn the 1.5 GB SILVIS WUI shapefile into a small
+    GeoPackage (scripts/clip_wui.py). Works for any polygon layer GDAL reads.
+
+    Rules
+    -----
+    * ``path`` does not exist -> ``FileNotFoundError`` naming it.
+    * The file has no CRS, or ``perimeter`` has none -> ``CRSMismatchError``.
+    * Read only what you need: pass ``bbox=`` (the perimeter's bounds IN THE
+      FILE'S CRS) and ``columns=`` to ``gpd.read_file``. Never load the
+      whole file. (The tests check the bbox you pass.)
+    * A name in ``columns`` that the file doesn't have -> ``ValueError``
+      naming it. GDAL silently drops unknown columns, so check first.
+    * The bbox read returns 0 rows -> ``ValueError``. Almost always a bbox in
+      the wrong CRS or the wrong file; GDAL won't tell you.
+    * Keep a polygon if it INTERSECTS the perimeter, with its full original
+      geometry. Do not cut it (no ``gpd.clip``, no ``.intersection``).
+      Polygons in the bbox but not touching the perimeter are dropped.
+    * None left after that -> ``ValueError``.
+    * ``rename``: applied last; a key not in ``columns`` -> ``ValueError``.
+    * Result: the requested columns (renamed) + geometry, in the FILE'S CRS,
+      index 0..n-1. The caller's ``perimeter`` is not modified.
+
+    Hints
+    -----
+    * The file's CRS and field names without reading any features:
+      ``pyogrio.read_info(path)`` -> ``info["crs"]``, ``info["fields"]``.
+      (Or ``gpd.read_file(path, rows=0)``.)
+    * Reproject the perimeter POLYGON, then take ``.total_bounds``. Not two
+      corner points: lines of latitude curve in a conic projection.
+    * ``assert_crs(polygons, perimeter_in_file_crs.crs)`` before the
+      intersects test.
+    """
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist")
+
+    #check crs match
+    info = pyogrio.read_info(path)
+    if info["crs"] is None:
+        raise CRSMismatchError("File has no CRS")
+    if perimeter.crs is None:
+        raise CRSMismatchError("Perimeter has no CRS")
+
+    #check columns exist in the file and match requested columns
+    file_columns = set(info["fields"])
+    for col in columns:
+        if col not in file_columns:
+            raise ValueError(f"Column '{col}' not found in file")
+
+    #reproject perimeter to file's CRS and get its bounds
+    perimeter_in_file_crs = perimeter.to_crs(info["crs"])
+    bounds = tuple(perimeter_in_file_crs.total_bounds)
+
+    #read only the necessary rows and columns from the file
+    polygons = gpd.read_file(path, bbox=bounds, columns=columns + ["geometry"])
+
+    if len(polygons) == 0:
+        raise ValueError("No rows returned for the given bounding box")
+
+    #keep only polygons that intersect the perimeter
+    polygons = polygons[polygons.intersects(perimeter_in_file_crs.unary_union)]
+
+    if len(polygons) == 0:
+        raise ValueError("No polygons intersect the perimeter")
+
+    assert_crs(polygons, perimeter_in_file_crs.crs)
+
+    #apply renaming if specified
+    if rename:
+        for old_name, new_name in rename.items():
+            if old_name not in polygons.columns:
+                raise ValueError(f"Column '{old_name}' not found for renaming")
+        polygons = polygons.rename(columns=rename)
+
+    return polygons
