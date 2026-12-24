@@ -1,0 +1,15 @@
+# Airport Fire, Santa Ana Mountains (Cleveland NF), 23,526 acres. Mostly
+# wildland chaparral: the closest match to Palisades without the houses.
+# The year is part of the id because "Airport" is not unique: the NIFC
+# perimeter service has 19 fires with that name.
+# Perimeter: python scripts/fetch_perimeters.py
+name = "airport_2024"
+display_name = "Airport"
+biome = "chaparral"
+perimeter = "../../data/airport_2024_perimeter.geojson"
+out_dir = "../../outputs"
+fire_start = 2024-09-09
+fire_end = 2024-10-05
+pre_window = [2024-08-01, 2024-09-08]
+post_window = [2024-10-06, 2024-11-15]
+crs = "EPSG:32611"

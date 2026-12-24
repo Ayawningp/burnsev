@@ -27,6 +27,7 @@ from typing import NamedTuple
 
 import numpy as np
 import geopandas as gpd
+import shapely
 from pystac import item
 from rasterio import mask  # noqa: F401  (you will need it)
 
@@ -133,6 +134,8 @@ def read_perimeter(path: str | Path, crs: str) -> tuple[gpd.GeoSeries, gpd.GeoSe
     if valid_geom.empty:
         raise ValueError(f"Perimeter file has no geometries: {p}")
 
+    valid_geom = _repair_geometry(valid_geom, p)
+
     source_crs = geom.crs
     source_bounds = valid_geom.total_bounds
     if source_crs.to_epsg() == 4326:
@@ -160,6 +163,38 @@ def read_perimeter(path: str | Path, crs: str) -> tuple[gpd.GeoSeries, gpd.GeoSe
     assert_crs(perimeter_in_crs, crs)
 
     return aoi_4326, perimeter_in_crs
+
+
+def _repair_geometry(geom: gpd.GeoSeries, path: Path) -> gpd.GeoSeries:
+    """Make invalid polygons valid, with a warning naming the file.
+
+    The real case: Palisades stores unburned islands as extra polygons on top
+    of the main one ("nested shells") instead of as holes. shapely's default
+    ``make_valid`` method (``linework``) rebuilds the polygons from their rings
+    with an even-odd rule, so an island inside a shell becomes a hole. The
+    ``structure`` method would union it back into the fire, so don't use it.
+    """
+    invalid = ~geom.is_valid
+    if not invalid.any():
+        return geom
+    logger.warning(
+        "%s: %d invalid perimeter geometr%s (%s); repaired with make_valid",
+        path.name,
+        invalid.sum(),
+        "y" if invalid.sum() == 1 else "ies",
+        "; ".join(shapely.is_valid_reason(geom[invalid].values)),
+    )
+    repaired = geom.copy()
+    repaired[invalid] = [_polygonal(g) for g in shapely.make_valid(geom[invalid].values)]
+    return repaired
+
+
+def _polygonal(g):
+    """Only the area parts: make_valid can add stray lines or points."""
+    if g.geom_type in ("Polygon", "MultiPolygon"):
+        return g
+    parts = [p for p in shapely.get_parts(g) if p.geom_type in ("Polygon", "MultiPolygon")]
+    return shapely.union_all(parts)
 
 # --------------------------------------------------------------------------
 # YOU WRITE: 2. the candidate scenes

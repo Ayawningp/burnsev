@@ -96,14 +96,18 @@ def search_items(
     Hints: ``pystac_client.Client.open(url)``, ``client.search(collections=...,
     intersects=..., datetime="YYYY-MM-DD/YYYY-MM-DD", query={...})``, and
     ``search.item_collection_as_dict()``. ``intersects`` wants a GeoJSON
-    geometry dict: look at ``aoi.union_all().__geo_interface__``.
+    geometry dict: look at ``aoi.union_all().convex_hull.__geo_interface__``.
     """
 
     #Validate CRS
     assert_crs(aoi, "EPSG:4326")
 
     #prepare query parameters
-    intersects_geom = aoi.union_all().__geo_interface__
+    # Send the convex hull, not the outline: a detailed perimeter can exceed the
+    # server's request limit (Park 2024 is 1.7 MB). The hull always contains the
+    # fire, so no scene is missed, and select_scenes checks the real outline.
+    # Don't use simplify() here: it can cut corners off the fire.
+    intersects_geom = aoi.union_all().convex_hull.__geo_interface__
     datetime_range = f"{start.isoformat()}/{end.isoformat()}"
     cloud_query = {"eo:cloud_cover": {"lte": max_cloud}}
 

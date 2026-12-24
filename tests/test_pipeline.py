@@ -18,7 +18,7 @@ import geopandas as gpd
 import numpy as np
 import pytest
 import rasterio
-from shapely.geometry import box
+from shapely.geometry import MultiPolygon, box
 
 from burnsev import stac
 from burnsev.crs import CRSMismatchError  # noqa: F401
@@ -107,6 +107,38 @@ def test_perimeter_mislabelled_as_lonlat(tmp_path, phase5_inputs):
     phase5_inputs["aoi_utm"].set_crs(4326, allow_override=True).to_file(p, driver="GeoJSON")
     with pytest.raises(ValueError, match="(?i)crs"):
         read_perimeter(p, "EPSG:32611")
+
+
+# The real Palisades file stores two unburned islands as extra polygons on top
+# of the main one ("nested shells") instead of as holes, so 122 ha of unburned
+# land counted as fire. Same shape here: a 10 km square with a 2 km island.
+# Fire = 100 - 4 = 96 km2.
+OUTER = box(350000, 3765000, 360000, 3775000)
+ISLAND = box(354000, 3769000, 356000, 3771000)
+
+
+def write_perimeter(path, geometry):
+    gpd.GeoSeries([geometry], crs=32611).to_crs(4326).to_file(path, driver="GeoJSON")
+    return path
+
+
+def test_perimeter_nested_polygon_becomes_a_hole(tmp_path, caplog):
+    path = write_perimeter(tmp_path / "nested.geojson", MultiPolygon([OUTER, ISLAND]))
+    assert not gpd.read_file(path).is_valid.all()  # the file really is broken
+    with caplog.at_level(logging.WARNING, logger="burnsev"):
+        aoi, perim = read_perimeter(path, "EPSG:32611")
+    assert perim.area.sum() / 1e6 == pytest.approx(96.0, abs=0.01)
+    assert not perim.union_all().contains(ISLAND.centroid)
+    assert aoi.is_valid.all() and perim.is_valid.all()  # both outputs, not just one
+    assert "nested.geojson" in caplog.text  # a repair is never silent
+
+
+def test_perimeter_valid_file_is_left_alone(tmp_path, caplog):
+    path = write_perimeter(tmp_path / "hole.geojson", OUTER.difference(ISLAND))  # a real hole
+    with caplog.at_level(logging.WARNING, logger="burnsev"):
+        _, perim = read_perimeter(path, "EPSG:32611")
+    assert perim.area.sum() / 1e6 == pytest.approx(96.0, abs=0.01)
+    assert caplog.text == ""  # nothing repaired, so no warning
 
 
 # ============================================================ gather_items

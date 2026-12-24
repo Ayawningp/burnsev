@@ -22,19 +22,38 @@ What is done for you vs. what you write
   (so ``python -m burnsev`` works too).
 * YOU WRITE: ``build_parser``, ``config_from_args``, ``main``.
 * YOU ADD: the console-script entry point in ``pyproject.toml``.
+
+Phase 9 adds a second command
+-----------------------------
+    burnsev batch configs/palisades.toml configs/fires/*.toml --out outputs/tables
+
+Its exit codes: 0 all fires worked, 2 user error (as above), 3 at least one
+fire failed (the tables hold the others). 3 and not 1, because 1 already means
+"a bug, see the traceback".
+
+* Done: ``build_batch_parser``, ``expand_patterns``, the dispatch in ``main``.
+* YOU WRITE: ``batch_main``.
 """
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import glob
 import logging
 import pathlib
 import sys
 from typing import Sequence
 
 from burnsev import pipeline  # call pipeline.run(...): a test patches it
+from burnsev.batch import run_batch  # noqa: F401  (you will need it)
 from burnsev.config import FIRES, FireConfig, load_config  # noqa: F401
-from burnsev.output import package_version  # noqa: F401
+from burnsev.export import (  # noqa: F401  (you will need it)
+    TABLES_PROVENANCE,
+    build_tables,
+    build_tables_provenance,
+    write_tables,
+)
+from burnsev.output import package_version, write_json  # noqa: F401
 from burnsev.stac import NoSceneError
 
 PROG = "burnsev"
@@ -42,6 +61,8 @@ PROG = "burnsev"
 # The exceptions that mean "the user gave bad input" (CRSMismatchError is a
 # ValueError). Everything else is a bug and must propagate.
 USER_ERRORS = (ValueError, FileNotFoundError, NoSceneError)
+
+EXIT_SOME_FAILED = 3  # Phase 9: the batch finished, but not every fire did
 
 
 # --------------------------------------------------------------------------
@@ -69,7 +90,8 @@ def build_parser() -> argparse.ArgumentParser:
     """
     parser = argparse.ArgumentParser(
         prog=PROG, 
-        description="Burn severity analysis"
+        description="Burn severity analysis",
+        epilog="Several fires at once: burnsev batch --help",
     )
 
     group = parser.add_mutually_exclusive_group(required=True)
@@ -184,6 +206,10 @@ def main(argv: Sequence[str] | None = None) -> int:
       then reinstall (``python -m pip install -e ".[dev]"``) so the
       ``burnsev`` command exists.
     """
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["batch"]:  # Phase 9
+        return batch_main(argv[1:])
+
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -207,3 +233,91 @@ def main(argv: Sequence[str] | None = None) -> int:
     ):
         print(path)
     return 0
+
+
+# --------------------------------------------------------------------------
+# Phase 9: burnsev batch
+# --------------------------------------------------------------------------
+
+def build_batch_parser() -> argparse.ArgumentParser:
+    """Arguments of ``burnsev batch``. Done for you."""
+    parser = argparse.ArgumentParser(
+        prog=f"{PROG} batch", description="Run several fires and export the star schema tables"
+    )
+    parser.add_argument("configs", nargs="+", metavar="CONFIG", help="TOML files or glob patterns")
+    parser.add_argument(
+        "--out", type=pathlib.Path, default=pathlib.Path("outputs/tables"),
+        help="Folder for the Parquet tables (default: %(default)s)",
+    )
+    parser.add_argument("-v", "--verbose", action="store_true", help="Log at INFO level")
+    return parser
+
+
+def expand_patterns(patterns: Sequence[str]) -> list[pathlib.Path]:
+    """Expand globs ourselves: bash does it for you, PowerShell doesn't. Done for you.
+
+    A plain path is kept even if the file is missing (``load_config`` reports
+    that). A pattern that matches nothing -> ``ValueError``.
+    """
+    paths: list[pathlib.Path] = []
+    for pattern in patterns:
+        if not glob.has_magic(pattern):
+            paths.append(pathlib.Path(pattern))
+            continue
+        matches = sorted(glob.glob(pattern))
+        if not matches:
+            raise ValueError(f"no config file matches {pattern!r}")
+        paths.extend(pathlib.Path(m) for m in matches)
+    return paths
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 4. the batch command
+# --------------------------------------------------------------------------
+
+def batch_main(argv: Sequence[str]) -> int:
+    """``burnsev batch``. ``argv`` is what follows the word "batch".
+
+    Steps
+    -----
+    1. Parse, set up logging as in ``main``, ``expand_patterns``.
+    2. ``run_batch``. ``USER_ERRORS`` from here or step 1 (no match, duplicate
+       names) -> ``parser.error``, exit 2.
+    3. If any fire worked: ``build_tables``, ``write_tables`` into ``--out``,
+       then ``build_tables_provenance`` with ``write_json`` to
+       ``--out/TABLES_PROVENANCE``. Print each path written to stdout.
+    4. One line per failure on stderr: the config file name and the error.
+    5. Return 0 if nothing failed, else ``EXIT_SOME_FAILED``.
+
+    Rules
+    -----
+    * Every fire failed -> nothing written, existing tables untouched.
+    * An export error is a bug in our code, not bad input: don't catch it.
+      Keep the ``try`` around steps 1-2 only.
+    """
+    main_parser = build_batch_parser()
+    try:
+        args = main_parser.parse_args(argv)
+        logging.basicConfig(
+            level=logging.INFO if args.verbose else logging.WARNING,
+            format="%(levelname)s: %(message)s",
+        )
+        config_paths = expand_patterns(args.configs)
+        report = run_batch(config_paths)
+    except USER_ERRORS as e:
+        main_parser.error(str(e))  # exits 2
+
+    # Outside the try: an export error is our bug, let it raise
+    if report.runs:
+        out = pathlib.Path(args.out)
+        tables = build_tables(report.runs)
+        paths = write_tables(tables, out)
+        prov = build_tables_provenance(report, tables)
+        paths["provenance"] = write_json(prov, out / TABLES_PROVENANCE)
+        for path in paths.values():
+            print(path)
+
+    for failure in report.failures:
+        print(f"{failure.config_path.name}: {failure.error}", file=sys.stderr)
+
+    return 0 if not report.failures else EXIT_SOME_FAILED

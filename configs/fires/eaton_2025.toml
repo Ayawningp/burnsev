@@ -1,0 +1,13 @@
+# Eaton Fire, Altadena / San Gabriel foothills. Same dates as Palisades, so the
+# two are directly comparable. Partly urban: the Phase 7 caveats apply here too.
+# Perimeter: python scripts/fetch_perimeters.py
+name = "eaton_2025"
+display_name = "Eaton"
+biome = "chaparral / urban"
+perimeter = "../../data/eaton_2025_perimeter.geojson"
+out_dir = "../../outputs"
+fire_start = 2025-01-07
+fire_end = 2025-01-31
+pre_window = [2024-12-01, 2025-01-06]
+post_window = [2025-02-01, 2025-02-28]
+crs = "EPSG:32611"

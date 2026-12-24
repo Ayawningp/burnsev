@@ -1,0 +1,15 @@
+# Park Fire, Butte / Tehama counties, 429,603 acres (about 18x Palisades).
+# UTM zone 10, not 11: `crs` must be set, the default is wrong here.
+# Two months separate the scenes, so cured grass and lower sun add to dNBR.
+# Slowest of the set: leave it out while you are still debugging.
+# Perimeter: python scripts/fetch_perimeters.py
+name = "park_2024"
+display_name = "Park"
+biome = "oak woodland / conifer"
+perimeter = "../../data/park_2024_perimeter.geojson"
+out_dir = "../../outputs"
+fire_start = 2024-07-24
+fire_end = 2024-09-26
+pre_window = [2024-06-15, 2024-07-23]
+post_window = [2024-09-27, 2024-10-31]
+crs = "EPSG:32610"

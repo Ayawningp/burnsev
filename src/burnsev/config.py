@@ -24,6 +24,8 @@ directory you happen to run from)::
     # keep = [4, 5]
     # crs = "EPSG:32611"
     # resolution = 20
+    # display_name = "Palisades"         # Phase 9: for reports; name stays the key
+    # biome = "chaparral"
 
 What is done for you vs. what you write
 ---------------------------------------
@@ -55,6 +57,10 @@ class FireConfig:
         The tests use this to run the whole pipeline offline.
     out_dir : Path
         Outputs go to ``out_dir / name``.
+    name : str
+        A stable id (output folder, ``fire_id`` in every table): never rename it.
+    display_name, biome : str
+        Phase 9: labels for ``dim_fire``. Free to change.
     """
 
     name: str
@@ -70,6 +76,8 @@ class FireConfig:
     keep: tuple[int, ...] = KEEP
     crs: str = TARGET_CRS
     resolution: float = RESOLUTION
+    display_name: str = ""  # "" = use name
+    biome: str = "unspecified"
 
 
 # Paths here are relative to the current directory: run from the repo root.
@@ -81,11 +89,14 @@ FIRES: dict[str, FireConfig] = {
         fire_end=date(2025, 1, 31),
         pre_window=(date(2024, 12, 1), date(2025, 1, 6)),
         post_window=(date(2025, 2, 1), date(2025, 2, 28)),  # initial assessment
+        display_name="Palisades",
+        biome="chaparral / urban",
     ),
 }
 
 REQUIRED_KEYS = ("name", "perimeter", "fire_start", "fire_end", "pre_window", "post_window")
-OPTIONAL_KEYS = ("items", "out_dir", "max_cloud", "thresholds", "keep", "crs", "resolution")
+OPTIONAL_KEYS = ("items", "out_dir", "max_cloud", "thresholds", "keep", "crs", "resolution",
+                 "display_name", "biome")
 
 
 # --------------------------------------------------------------------------
@@ -205,4 +216,4 @@ def load_config(path: str | Path) -> FireConfig:
         else:
             kwargs[key] = val
 
-    return FireConfig(**kwargs)
+    return FireConfig(**kwargs)

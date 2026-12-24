@@ -1,0 +1,281 @@
+"""Phase 9: batch results -> the star schema tables, as Parquet.
+
+    runs --to_dim_fire / to_fact_class_area--+
+    constants --to_dim_severity_class--------+--write_tables--> outputs/tables/*.parquet
+              --to_dim_zone------------------+
+    report --build_tables_provenance--> outputs/tables/tables_provenance.json
+
+The ``to_*`` functions return plain DataFrames. ``schema.conform`` enforces
+names, types and keys, in one place, when they are written.
+
+What is done for you vs. what you write
+---------------------------------------
+* Done: constants, ``run_id``, ``to_dim_zone``, ``build_tables``.
+* YOU WRITE: ``to_fact_class_area``, ``to_dim_fire``,
+  ``to_dim_severity_class``, ``write_tables``, ``build_tables_provenance``.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Mapping, Sequence
+
+import pandas as pd
+import pyarrow.parquet as pq  # noqa: F401  (you will need it)
+
+from burnsev.batch import BatchReport, FireRun
+from burnsev.output import atomic_path, package_version  # noqa: F401
+from burnsev.schema import TABLES, check_foreign_keys, conform  # noqa: F401
+from burnsev.sensitivity import INDEX_SPECS, NOT_MEASURED  # noqa: F401
+from burnsev.severity import NODATA_CLASS  # noqa: F401
+
+PIPELINE_INDEX = "dnbr_effis"  # what pipeline.run classifies with
+WHOLE_FIRE_ZONE = "perimeter"  # zone_id of the only zone until Phase 10
+TABLES_PROVENANCE = "tables_provenance.json"
+
+
+def run_id(run: FireRun) -> str:
+    """Short id of a run: a hash of its provenance without ``created``. Done for you.
+
+    Same scenes, parameters, version and results -> same id, whenever it ran.
+    """
+    record = json.loads(run.result.provenance_path.read_text(encoding="utf-8"))
+    del record["created"]
+    return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def to_dim_zone() -> pd.DataFrame:
+    """One zone, the whole perimeter. Phase 10 adds the real ones. Done for you."""
+    return pd.DataFrame([
+        {"zone_id": WHOLE_FIRE_ZONE, "zone_type": "fire_perimeter", "name": "Whole fire"}
+    ])
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 1. the fact table
+# --------------------------------------------------------------------------
+
+def to_fact_class_area(runs: Sequence[FireRun]) -> pd.DataFrame:
+    """One row per fire and class, plus one ``NODATA_CLASS`` row per fire.
+
+    Rules
+    -----
+    * Class rows: ``hectares`` from the report, ``masked_hectares = 0.0``.
+      Classes that never occur keep their row, with 0.0.
+    * The ``NODATA_CLASS`` row: ``hectares = 0.0``, ``masked_hectares`` =
+      the report's ``masked_ha``.
+    * So per fire, ``sum(hectares) + sum(masked_hectares) == perimeter_ha``.
+    * ``class_key`` is ``f"{index}:{class_id}"``, ``index`` is
+      ``PIPELINE_INDEX``, ``zone_id`` is ``WHOLE_FIRE_ZONE``, ``fire_id`` is
+      ``config.name``, ``resolution_m`` is ``config.resolution``.
+    * A run whose ``config.thresholds`` differ from
+      ``INDEX_SPECS[PIPELINE_INDEX].thresholds`` -> ``ValueError`` naming the
+      fire. Its class 3 isn't the class 3 the dimension describes.
+    * Hectares only. No percentage column: averaging percentages over fires
+      of different sizes gives a wrong number.
+
+    Trap: take areas from ``result.report``, not from class_areas.csv, which
+    is rounded to 4 decimals.
+    """
+    spec = INDEX_SPECS[PIPELINE_INDEX]
+    n_classes = len(spec.class_names)
+    rows = []
+    for run in runs:
+        config = run.config
+        report = run.result.report
+        if tuple(config.thresholds) != tuple(spec.thresholds):
+            raise ValueError(
+                f"fire {config.name!r}: thresholds {tuple(config.thresholds)} differ from "
+                f"{PIPELINE_INDEX}'s {tuple(spec.thresholds)}"
+            )
+
+        def row(class_id: int, hectares: float, masked: float) -> dict:
+            return {
+                "fire_id": config.name,
+                "zone_id": WHOLE_FIRE_ZONE,
+                "class_key": f"{PIPELINE_INDEX}:{class_id}",
+                "class_id": class_id,
+                "index": PIPELINE_INDEX,
+                "hectares": float(hectares),
+                "masked_hectares": float(masked),
+                "resolution_m": float(config.resolution),
+            }
+
+        for class_id in range(n_classes):  # every class, even ones that never occur
+            rows.append(row(class_id, report.hectares.get(class_id, 0.0), 0.0))
+        rows.append(row(NODATA_CLASS, 0.0, report.masked_ha))
+    return pd.DataFrame(rows)
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 2. the dimensions
+# --------------------------------------------------------------------------
+
+def to_dim_fire(runs: Sequence[FireRun]) -> pd.DataFrame:
+    """One row per fire.
+
+    Rules
+    -----
+    * ``fire_id`` = ``config.name``; ``name`` = ``config.display_name``, or
+      the fire_id when that is empty.
+    * ``start_date`` = ``config.fire_start`` (stays a date).
+    * ``post_scene_id`` = ``result.post_ids`` joined with ``","``.
+    * ``area_ha`` = the report's ``perimeter_ha``: the same total the fact
+      rows add up to, not the vector area.
+    * ``biome`` = ``config.biome`` ("unspecified" when the config gives none).
+    """
+    rows = []
+    for run in runs:
+        config = run.config
+        result = run.result
+        report = result.report
+        fire_id = config.name
+        name = config.display_name or fire_id
+        start_date = config.fire_start
+        post_scene_id = ",".join(result.post_ids)
+        area_ha = report.perimeter_ha
+        rows.append({
+            "fire_id": fire_id,
+            "name": name,
+            "start_date": start_date,
+            "post_scene_id": post_scene_id,
+            "area_ha": float(area_ha),
+            "biome": config.biome,
+        })
+    return pd.DataFrame(rows)
+
+
+def to_dim_severity_class() -> pd.DataFrame:
+    """Every class of every index in ``INDEX_SPECS``, at shift 0.
+
+    Rules
+    -----
+    * All five indices, not just the pipeline's, so the Phase 8 tables can
+      use this dimension too.
+    * ``lower`` / ``upper``: the thresholds around the class. The lowest class
+      has no lower bound and the highest no upper bound: ``None``, not
+      ``-inf`` / ``inf``.
+    * ``sort_order`` = position within the index, 0..n-1.
+    * Per index, one last row for ``NODATA_CLASS``: name ``NOT_MEASURED``, both
+      bounds ``None``, ``sort_order`` n.
+
+    Why ``sort_order``: Power BI sorts text alphabetically, which puts "high"
+    before "low".
+    """
+    rows = []
+
+    for index, spec in INDEX_SPECS.items():
+        thresholds = spec.thresholds
+        n_classes = len(spec.class_names)
+        for class_id in range(n_classes):
+            lower = thresholds[class_id - 1] if class_id > 0 else None
+            upper = thresholds[class_id] if class_id < n_classes - 1 else None
+            rows.append({
+                "class_key": f"{index}:{class_id}",
+                "index": index,
+                "class_id": class_id,
+                "name": spec.class_names[class_id],
+                "lower": lower,
+                "upper": upper,
+                "sort_order": class_id,
+            })
+        rows.append({
+            "class_key": f"{index}:{NODATA_CLASS}",
+            "index": index,
+            "class_id": NODATA_CLASS,
+            "name": NOT_MEASURED,
+            "lower": None,
+            "upper": None,
+            "sort_order": n_classes,
+        })
+    return pd.DataFrame(rows)
+
+
+def build_tables(runs: Sequence[FireRun]) -> dict[str, pd.DataFrame]:
+    """All four tables, by name. Done for you."""
+    if not runs:
+        raise ValueError("no successful runs: nothing to export")
+    return {
+        "dim_fire": to_dim_fire(runs),
+        "dim_severity_class": to_dim_severity_class(),
+        "dim_zone": to_dim_zone(),
+        "fact_class_area": to_fact_class_area(runs),
+    }
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: 3. to disk
+# --------------------------------------------------------------------------
+
+def write_tables(tables: Mapping[str, pd.DataFrame], out_dir: str | Path) -> dict[str, Path]:
+    """Validate ALL tables, then write each to ``out_dir/<name>.parquet``.
+
+    Rules
+    -----
+    * ``conform`` every table and ``check_foreign_keys`` before the first
+      write. If the last table is bad, no file has changed.
+    * Each file is written through ``atomic_path``.
+    * Other files in ``out_dir`` are left alone (Phases 7-8 write there too).
+    * Returns ``{name: path}``. Writing the same tables twice gives files with
+      identical content.
+
+    Note: the files hold exactly this batch. Run it with one config and
+    ``dim_fire`` has one fire, whatever was there before.
+
+    Hint: ``pq.write_table(table, tmp)`` keeps the declared types. Going back
+    through ``df.to_parquet`` would let pandas choose them again.
+    """
+    out_dir = Path(out_dir)
+    # Validate everything first: conform returns typed pa.Tables, keep them
+    typed = {name: conform(df, name) for name, df in tables.items()}
+    check_foreign_keys(typed)
+
+    paths: dict[str, Path] = {}
+    for name, table in typed.items():
+        path = out_dir / f"{name}.parquet"
+        with atomic_path(path) as tmp:
+            pq.write_table(table, tmp)
+        paths[name] = path
+    return paths
+
+
+def build_tables_provenance(report: BatchReport, tables: Mapping[str, pd.DataFrame]) -> dict:
+    """Which runs fed which table. Pure, apart from ``run_id`` reading files.
+
+    Exact shape (the tests check it)::
+
+        {
+          "burnsev_version": package_version(),
+          "runs": {fire_id: run_id(run), ...},
+          "tables": {name: {"rows": 12, "run_ids": [sorted run ids]}, ...},
+          "failures": [{"config": "broken.toml", "error": "ValueError: ..."}, ...],
+        }
+
+    Rules
+    -----
+    * ``run_ids`` lists the runs whose ``fire_id`` is in that table; ``[]`` for
+      a table without a ``fire_id`` column.
+    * ``config`` is the file name only, not the full path (same reason as
+      ``perimeter_file`` in Phase 5).
+    * JSON types only, and no timestamp: an identical batch gives an identical
+      file.
+    """
+    runs = {run.config.name: run_id(run) for run in report.runs}
+    tables_prov = {}
+    for name, df in tables.items():
+        if "fire_id" in df.columns:
+            # One id per fire, not per row: a fact table has 6 rows per fire
+            run_ids = sorted({runs[fire_id] for fire_id in df["fire_id"].unique()})
+        else:
+            run_ids = []
+        tables_prov[name] = {"rows": len(df), "run_ids": run_ids}
+
+    failures = [{"config": f.config_path.name, "error": f.error} for f in report.failures]
+
+    return {
+        "burnsev_version": package_version(),
+        "runs": runs,
+        "tables": tables_prov,
+        "failures": failures,
+    }

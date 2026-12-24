@@ -3,6 +3,8 @@
 # the notebook (cwd notebooks/) and the CLI (cwd repo root) agree.
 # tests/test_notebook.py checks this file matches config.FIRES["palisades"].
 name = "palisades"
+display_name = "Palisades"
+biome = "chaparral / urban"
 perimeter = "../data/palisades_perimeter.geojson"
 out_dir = "../outputs"
 fire_start = 2025-01-07

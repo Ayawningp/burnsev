@@ -6,6 +6,7 @@ item is there; the expected answers below follow from it.
 
 The network is blocked for every test in this file.
 """
+import json
 import random
 import socket
 from copy import deepcopy
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import pytest
-from shapely.geometry import box
+from shapely.geometry import Polygon, box, shape
 from shapely.ops import unary_union
 
 from burnsev.crs import CRSMismatchError
@@ -190,6 +191,33 @@ def test_search_rejects_aoi_not_in_4326_before_network(aoi):
     # Must fail on the CRS check, not on the blocked network.
     with pytest.raises(CRSMismatchError):
         search_items(aoi.to_crs("EPSG:32611"), date(2024, 12, 1), date(2025, 1, 6))
+
+
+# ---------------------------------------------------------------- request size
+
+def test_search_sends_a_small_area_that_still_covers_the_fire(monkeypatch):
+    """Park 2024 has 44,592 vertices: 1.7 MB of JSON, "request entity too large".
+
+    The search area may be bigger than the fire (select_scenes checks the real
+    outline), but never smaller, or scenes could be missed.
+    """
+    n = 40_000  # a box whose northern edge zigzags, like a very detailed fire edge
+    edge = [(-121.5 - 0.5 * k / n, 40.3 if k % 2 else 40.2) for k in range(n + 1)]
+    fire = Polygon([(-122.0, 39.8), (-121.5, 39.8), *edge])
+    sent = {}
+
+    class FakeClient:
+        def search(self, **kwargs):
+            sent.update(kwargs)
+            return self
+
+        def item_collection_as_dict(self):
+            return {"features": []}
+
+    monkeypatch.setattr("burnsev.stac.Client.open", lambda url: FakeClient())
+    search_items(gpd.GeoSeries([fire], crs=4326), date(2024, 6, 15), date(2024, 7, 23))
+    assert len(json.dumps(sent["intersects"])) < 100_000
+    assert shape(sent["intersects"]).buffer(1e-9).covers(fire)
 
 
 # ---------------------------------------------------------------- real fixture

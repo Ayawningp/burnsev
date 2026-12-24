@@ -231,3 +231,43 @@ def phase5_config(tmp_path, phase5_inputs):
         out_dir=tmp_path / "out",
         items=phase5_inputs["items"],
     )
+
+
+# --------------------------------------------------------------------------
+# Phase 9: several fires as config files
+# --------------------------------------------------------------------------
+
+@pytest.fixture
+def batch_configs(tmp_path, phase5_inputs):
+    """TOML files for two good fires and two broken ones, as ``{name: path}``.
+
+    alpha_2025 is the Phase 5 synthetic fire; beta_2025 is its western half, so
+    the two have different areas. Every clear pixel is class 4 and the SCL
+    checkerboard masks about half, as in Phases 4-5.
+    """
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    minx, miny, _, maxy = SYN_AOI_UTM
+    west = gpd.GeoSeries([box(minx, miny, minx + 500, maxy)], crs=S2_EPSG).to_crs(4326)
+    west.to_file(tmp_path / "west.geojson", driver="GeoJSON")
+
+    def write(name, perimeter, extra=""):
+        path = tmp_path / f"{name}.toml"
+        path.write_text(
+            f'name = "{name}"\nperimeter = "{perimeter}"\n'
+            f'items = "{phase5_inputs["items"].name}"\nout_dir = "out"\n'
+            "fire_start = 2025-01-07\nfire_end = 2025-01-31\n"
+            "pre_window = [2024-12-01, 2025-01-06]\n"
+            "post_window = [2025-02-01, 2025-02-28]\n" + extra,
+            encoding="utf-8",
+        )
+        return path
+
+    return {
+        "alpha": write("alpha_2025", phase5_inputs["perimeter"].name,
+                       'display_name = "Alpha"\nbiome = "chaparral"\n'),
+        "beta": write("beta_2025", "west.geojson"),
+        "no_perimeter": write("no_perimeter", "gone.geojson"),  # loads, fails to run
+        "typo": write("typo", "west.geojson", "thresholdz = [0.1]\n"),  # doesn't load
+    }
