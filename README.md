@@ -30,7 +30,7 @@ Phases 0–9 are implemented and the tests pass offline. Phase 10 (zonal statist
 | 6 · Demo notebook | [#7](https://github.com/Ayawningp/burnsev/issues/7) | Done |
 | 7 · Validation against building damage data | [#10](https://github.com/Ayawningp/burnsev/issues/10) | Done |
 | 8 · Index, threshold and scene sensitivity | [#11](https://github.com/Ayawningp/burnsev/issues/11) | Done |
-| 9 · Multi-fire batch and table export | [#12](https://github.com/Ayawningp/burnsev/issues/12) | Done for three fires; Park 2024 not run yet |
+| 9 · Multi-fire batch and table export | [#12](https://github.com/Ayawningp/burnsev/issues/12) | Done |
 | 10 · Zonal statistics on vector zones | [#13](https://github.com/Ayawningp/burnsev/issues/13) | Next |
 | 11 · Post-fire recovery time series | [#14](https://github.com/Ayawningp/burnsev/issues/14) | Planned |
 | 12 · Power BI report | [#15](https://github.com/Ayawningp/burnsev/issues/15) | Planned |
