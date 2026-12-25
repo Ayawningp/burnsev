@@ -128,17 +128,15 @@ EFFIS thresholds, 20 m pixels, hectares inside the perimeter:
 
 | Class | Palisades 2025 | Eaton 2025 | Airport 2024 |
 | --- | ---: | ---: | ---: |
-| Unburned or regrowth | 585.3 (6.1%) | 412.8 (7.3%) | 118.5 (1.2%) |
-| Low | 1,066.4 (11.1%) | 1,144.4 (20.2%) | 273.2 (2.9%) |
-| Moderate-low | 1,513.4 (15.8%) | 1,369.8 (24.2%) | 871.8 (9.2%) |
-| Moderate-high | 2,997.0 (31.2%) | 1,160.4 (20.5%) | 2,954.4 (31.1%) |
-| High | 2,821.4 (29.4%) | 893.8 (15.8%) | 4,808.7 (50.6%) |
-| Not measured (cloud, shadow, no data) | 624.8 (6.5%) | 688.3 (12.1%) | 486.0 (5.1%) |
-| **Total (rasterized perimeter)** | **9,608.3** | **5,669.6** | **9,512.6** |
+| Unburned or regrowth | 496.7 (5.2%) | 412.8 (7.3%) | 118.5 (1.2%) |
+| Low | 1,038.0 (10.9%) | 1,144.4 (20.2%) | 273.2 (2.9%) |
+| Moderate-low | 1,509.5 (15.9%) | 1,369.8 (24.2%) | 871.8 (9.2%) |
+| Moderate-high | 2,996.2 (31.6%) | 1,160.4 (20.5%) | 2,954.4 (31.1%) |
+| High | 2,821.2 (29.7%) | 893.8 (15.8%) | 4,808.7 (50.6%) |
+| Not measured (cloud, shadow, no data) | 624.8 (6.6%) | 688.3 (12.1%) | 486.0 (5.1%) |
+| **Total (rasterized perimeter)** | **9,486.4** | **5,669.6** | **9,512.6** |
 | Official area | 9,489 | 5,674 | 9,521 |
 | Scenes (before, after) | 2024-12-18, 2025-02-21 | 2024-12-18, 2025-02-21 | 2024-08-25, 2024-11-08 |
-
-**Known issue: the Palisades total is about 122 ha (1.3%) too high.** Two areas that appear to be unburned islands are stored in the source perimeter file as extra polygons instead of holes, so they are counted as part of the fire. Most of that area is in the two lowest classes; moderate-high and high change by about 1 ha.
 
 ### How far to trust it
 

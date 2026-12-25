@@ -19,10 +19,10 @@ Three decisions that differ from the issue text, and why
 * ``resolution_m`` is in the fact table, so 10 m and 20 m runs can't be mixed
   without it showing.
 
-Grain of ``fact_class_area``: one row per fire, zone and class. This phase has
-one zone, the whole perimeter. When Phase 10 adds census tracts, the same
-hectares will appear once per zone TYPE, so always filter on
-``dim_zone.zone_type`` before summing.
+Grain of ``fact_class_area``: one row per fire, zone and class. Phase 9 has one
+zone, the whole perimeter. Phase 10 adds census tracts, so the same hectares
+appear once per zone TYPE: always filter on ``dim_zone.zone_type`` before
+summing.
 
 What is done for you vs. what you write
 ---------------------------------------
@@ -83,6 +83,9 @@ TABLES: dict[str, TableSpec] = {
             _col("zone_id", pa.string()),
             _col("zone_type", pa.string()),
             _col("name", pa.string()),
+            # Phase 10: the WHOLE zone, burned or not. Null for "perimeter",
+            # which is one zone shared by all fires (use dim_fire.area_ha).
+            _col("area_ha", pa.float64(), nullable=True),
         ]),
         key=("zone_id",),
     ),

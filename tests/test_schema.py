@@ -20,7 +20,7 @@ def frames():
              "lower": None, "upper": 0.1, "sort_order": 0},
             {"class_key": "x:1", "class_id": 1, "index": "x", "name": "high",
              "lower": 0.1, "upper": None, "sort_order": 1}]),
-        "dim_zone": pd.DataFrame([{"zone_id": "z", "zone_type": "t", "name": "Z"}]),
+        "dim_zone": pd.DataFrame([{"zone_id": "z", "zone_type": "t", "name": "Z", "area_ha": 40.0}]),
         "fact_class_area": pd.DataFrame([
             {"fire_id": "a_2025", "zone_id": "z", "class_key": f"x:{k}", "class_id": k,
              "index": "x", "hectares": ha, "masked_hectares": 0.0, "resolution_m": 20.0}

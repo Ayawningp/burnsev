@@ -33,6 +33,14 @@ fire failed (the tables hold the others). 3 and not 1, because 1 already means
 
 * Done: ``build_batch_parser``, ``expand_patterns``, the dispatch in ``main``.
 * YOU WRITE: ``batch_main``.
+
+Phase 10 adds zones to it (wiring done for you)
+-----------------------------------------------
+    burnsev batch ... --zones data/cb_2024_06_tract_500k.zip
+
+The fact table then also has rows per census tract, and the tracts' outlines go
+to ``--out/zones_census_tract.geojson``. The zone file is read BEFORE the fires
+run, so a wrong column name fails in seconds and not after the last fire.
 """
 from __future__ import annotations
 
@@ -51,10 +59,12 @@ from burnsev.export import (  # noqa: F401  (you will need it)
     TABLES_PROVENANCE,
     build_tables,
     build_tables_provenance,
+    used_zones,
     write_tables,
 )
-from burnsev.output import package_version, write_json  # noqa: F401
+from burnsev.output import file_sha256, package_version, write_json  # noqa: F401
 from burnsev.stac import NoSceneError
+from burnsev.zones import export_display_geometry, load_zones
 
 PROG = "burnsev"
 
@@ -250,6 +260,14 @@ def build_batch_parser() -> argparse.ArgumentParser:
         help="Folder for the Parquet tables (default: %(default)s)",
     )
     parser.add_argument("-v", "--verbose", action="store_true", help="Log at INFO level")
+    zones = parser.add_argument_group("zones (Phase 10)", "defaults fit Census Bureau tract files")
+    zones.add_argument("--zones", type=pathlib.Path, help="Polygon file: also export areas per zone")
+    zones.add_argument("--zone-id", default="GEOID", help="Its id column (default: %(default)s)")
+    zones.add_argument("--zone-name", default="NAMELSAD", help="Its name column (default: %(default)s)")
+    zones.add_argument("--zone-type", default="census_tract",
+                       help="Label in dim_zone and in the GeoJSON's name (default: %(default)s)")
+    zones.add_argument("--zone-tolerance", type=float, default=20.0, metavar="METRES",
+                       help="Simplification of the display outlines (default: %(default)s)")
     return parser
 
 
@@ -303,6 +321,10 @@ def batch_main(argv: Sequence[str]) -> int:
             format="%(levelname)s: %(message)s",
         )
         config_paths = expand_patterns(args.configs)
+        zones = None
+        if args.zones is not None:  # Phase 10
+            zones = load_zones(args.zones, args.zone_id, name_col=args.zone_name,
+                               zone_type=args.zone_type)
         report = run_batch(config_paths)
     except USER_ERRORS as e:
         main_parser.error(str(e))  # exits 2
@@ -310,9 +332,16 @@ def batch_main(argv: Sequence[str]) -> int:
     # Outside the try: an export error is our bug, let it raise
     if report.runs:
         out = pathlib.Path(args.out)
-        tables = build_tables(report.runs)
+        tables = build_tables(report.runs, zones)
         paths = write_tables(tables, out)
         prov = build_tables_provenance(report, tables)
+        if zones is not None:  # Phase 10
+            prov["zones"] = {"file": args.zones.name, "sha256": file_sha256(args.zones),
+                             "id_column": args.zone_id, "zone_type": args.zone_type}
+            used = used_zones(zones, tables["fact_class_area"])
+            if not used.empty:
+                paths["zones"] = export_display_geometry(
+                    used, out / f"zones_{args.zone_type}.geojson", tolerance_m=args.zone_tolerance)
         paths["provenance"] = write_json(prov, out / TABLES_PROVENANCE)
         for path in paths.values():
             print(path)

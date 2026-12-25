@@ -271,3 +271,45 @@ def batch_configs(tmp_path, phase5_inputs):
         "no_perimeter": write("no_perimeter", "gone.geojson"),  # loads, fails to run
         "typo": write("typo", "west.geojson", "thresholdz = [0.1]\n"),  # doesn't load
     }
+
+
+# --------------------------------------------------------------------------
+# Phase 10: hand-drawn zones over the synthetic scene
+# --------------------------------------------------------------------------
+#
+#     x 359900      360410                361100
+#       +-------------+----------------------+  y 3770700
+#       |             |  ...0200           / |
+#       |   ...0100   |             /        |   The AOI is inside the outer
+#       |             |     /        ...0300 |   rectangle. The borders run
+#       +-------------+----------------------+   y 3769900   through pixels.
+#
+# ...0900 is 5 km east, in no fire.
+
+@pytest.fixture
+def zones_utm():
+    """The four zones in EPSG:32611, with Census-like columns."""
+    import geopandas as gpd
+    from shapely.geometry import Polygon, box
+
+    return gpd.GeoDataFrame(
+        {
+            "GEOID": ["06037000100", "06037000200", "06037000300", "06037000900"],
+            "NAMELSAD": ["Census Tract 1", "Census Tract 2", "Census Tract 3", "Census Tract 9"],
+        },
+        geometry=[
+            box(359900, 3769900, 360410, 3770700),
+            Polygon([(360410, 3769900), (361100, 3770700), (360410, 3770700)]),
+            Polygon([(360410, 3769900), (361100, 3769900), (361100, 3770700)]),
+            box(366000, 3769900, 366500, 3770700),
+        ],
+        crs=S2_EPSG,
+    )
+
+
+@pytest.fixture
+def zones_file(tmp_path, zones_utm):
+    """The zones as a GeoPackage in EPSG:4269 (NAD83), the CRS of Census files."""
+    path = tmp_path / "tracts.gpkg"
+    zones_utm.to_crs(4269).to_file(path, driver="GPKG")
+    return path

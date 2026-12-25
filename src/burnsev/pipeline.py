@@ -401,7 +401,7 @@ def run(config: FireConfig, *, now: datetime | None = None) -> Result:
     #Log the results
     hectares_summary = ", ".join(
         f"{name}={ha:.2f} ha"
-        for name, ha in zip(CLASS_NAMES, area_report.hectares)
+        for name, ha in zip(CLASS_NAMES, area_report.hectares.values())
     )
     logger.info(
         "Completed %s | pre=[%s] post=[%s] | valid=%.4f masked=%.4f | %s",
