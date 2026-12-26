@@ -31,9 +31,9 @@ Phases 0–9 are implemented and the tests pass offline. Phase 10 (zonal statist
 | 7 · Validation against building damage data | [#10](https://github.com/Ayawningp/burnsev/issues/10) | Done |
 | 8 · Index, threshold and scene sensitivity | [#11](https://github.com/Ayawningp/burnsev/issues/11) | Done |
 | 9 · Multi-fire batch and table export | [#12](https://github.com/Ayawningp/burnsev/issues/12) | Done |
-| 10 · Zonal statistics on vector zones | [#13](https://github.com/Ayawningp/burnsev/issues/13) | Next |
-| 11 · Post-fire recovery time series | [#14](https://github.com/Ayawningp/burnsev/issues/14) | Planned |
-| 12 · Power BI report | [#15](https://github.com/Ayawningp/burnsev/issues/15) | Planned |
+| 10 · Zonal statistics on vector zones | [#13](https://github.com/Ayawningp/burnsev/issues/13) | Done |
+| 11 · Post-fire recovery time series | [#14](https://github.com/Ayawningp/burnsev/issues/14) | Done |
+| 12 · Power BI report | [#15](https://github.com/Ayawningp/burnsev/issues/15) | Next |
 
 The full learning roadmap, with concepts, tasks, test gates and traps for each phase, is in [docs/roadmap.md](docs/roadmap.md) (phases 0–6) and [docs/burnsev-extension-issues.md](docs/burnsev-extension-issues.md) (phases 7–12). For a guided tour of one run, open [notebooks/demo.ipynb](notebooks/demo.ipynb).
 
