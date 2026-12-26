@@ -26,7 +26,7 @@ from burnsev.export import (
     write_tables,
 )
 from burnsev.output import package_version
-from burnsev.schema import TABLES, conform
+from burnsev.schema import BATCH_TABLES, TABLES, conform
 from burnsev.sensitivity import INDEX_SPECS, NOT_MEASURED
 from burnsev.severity import CLASS_NAMES, NODATA_CLASS
 
@@ -145,7 +145,7 @@ def test_dim_severity_class_rows(index):
 
 def test_written_files_keep_the_contract(batch, tmp_path):
     paths = write_tables(build_tables(batch.runs), tmp_path / "tables")
-    assert paths == {name: tmp_path / "tables" / f"{name}.parquet" for name in TABLES}
+    assert paths == {name: tmp_path / "tables" / f"{name}.parquet" for name in BATCH_TABLES}
     for name, path in paths.items():
         assert pq.read_schema(path).equals(TABLES[name].schema, check_metadata=False), name
 
@@ -168,7 +168,7 @@ def test_rerun_gives_identical_tables(batch_configs, tmp_path):
     first = write_tables(build_tables(run_batch(good, now=NOW).runs), tmp_path / "1")
     later = run_batch(good[::-1], now=NOW + timedelta(days=1))
     second = write_tables(build_tables(later.runs), tmp_path / "2")
-    for name in TABLES:
+    for name in BATCH_TABLES:
         assert pq.read_table(first[name]).equals(pq.read_table(second[name])), name
 
 
@@ -196,7 +196,7 @@ def test_other_files_in_the_folder_survive(batch, tmp_path):
     write_tables(build_tables(batch.runs), tmp_path)
     assert other.read_bytes() == b"phase 8"
     assert sorted(p.name for p in tmp_path.glob("*.parquet")) == sorted(
-        [other.name, *(f"{n}.parquet" for n in TABLES)])
+        [other.name, *(f"{n}.parquet" for n in BATCH_TABLES)])
     assert not list(tmp_path.glob("*.tmp")) and not list(tmp_path.glob(".*"))
 
 

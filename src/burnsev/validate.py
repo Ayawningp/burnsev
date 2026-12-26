@@ -880,7 +880,7 @@ def clip_to_perimeter(
         raise ValueError("No rows returned for the given bounding box")
 
     #keep only polygons that intersect the perimeter
-    polygons = polygons[polygons.intersects(perimeter_in_file_crs.unary_union)]
+    polygons = polygons[polygons.intersects(perimeter_in_file_crs.union_all())]
 
     if len(polygons) == 0:
         raise ValueError("No polygons intersect the perimeter")

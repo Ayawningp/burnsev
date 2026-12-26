@@ -313,3 +313,96 @@ def zones_file(tmp_path, zones_utm):
     path = tmp_path / "tracts.gpkg"
     zones_utm.to_crs(4269).to_file(path, driver="GPKG")
     return path
+
+
+# --------------------------------------------------------------------------
+# Phase 11: a fire that recovers on schedule
+# --------------------------------------------------------------------------
+#
+# Same tiles and AOI as the synthetic scene. NIR + SWIR reflectance is always
+# 0.25, so NBR alone fixes both bands. NBR per land type:
+#
+#     date         WEST   EAST   CONTROL  clouds                       offset
+#     2024-12-28    0.6    0.6    0.6     clear                         -0.1   pre
+#     2025-02-06   -0.6    0.2    0.6     clear                         -0.1   post
+#     2025-03-08   -0.3    0.4    0.8     clear                         -0.1
+#     2025-03-18   (0.96 everywhere)      all cloud: must not count     -0.1
+#     2025-04-10   (0.96 everywhere)      all cloud: April is empty     -0.1
+#     (May: no scene at all)
+#     2025-06-06    0.0    0.6    0.6     clear on "white" pixels only  -0.1
+#     2025-06-16    0.0    0.6    0.6     clear on "black" pixels only   0     older baseline
+#
+# WEST (x < 360500) lost 1.2: class 4. R = 0.25 in March, 0.5 in June.
+# EAST (x >= 360500) lost 0.4: class 2. R = 0.5 in March, 1.0 in June.
+# CONTROL is everything more than 100 m outside the AOI. It rises by 0.2 in
+# March, so part of March's "recovery" is only spring.
+
+REC_SPLIT_X = 360500
+REC_DATES = {  # date: (NBR west, east, control, SCL rule, offset)
+    "2024-12-28": (0.6, 0.6, 0.6, "clear", -0.1),
+    "2025-02-06": (-0.6, 0.2, 0.6, "clear", -0.1),
+    "2025-03-08": (-0.3, 0.4, 0.8, "clear", -0.1),
+    "2025-03-18": (0.96, 0.96, 0.96, "cloud", -0.1),
+    "2025-04-10": (0.96, 0.96, 0.96, "cloud", -0.1),
+    "2025-06-06": (0.0, 0.6, 0.6, "white", -0.1),
+    "2025-06-16": (0.0, 0.6, 0.6, "black", 0.0),
+}
+
+
+@pytest.fixture(scope="session")
+def recovery_scene(tmp_path_factory):
+    """COGs and items for ``REC_DATES``, and the synthetic AOI."""
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    root = tmp_path_factory.mktemp("recovery_cogs")
+    items = []
+    for day, (west, east, control, rule, offset) in REC_DATES.items():
+        for k, (tile, bounds) in enumerate(SYN_TILES.items()):
+            board = _scl_checkerboard(bounds)
+            h, w = board.shape
+            x = bounds[0] + S2_RES * (np.arange(w) + 0.5)
+            y = bounds[3] - S2_RES * (np.arange(h) + 0.5)
+            near = ((x > SYN_AOI_UTM[0] - 100) & (x < SYN_AOI_UTM[2] + 100)
+                    & (y[:, None] > SYN_AOI_UTM[1] - 100) & (y[:, None] < SYN_AOI_UTM[3] + 100))
+            value = np.where(near, np.where(x < REC_SPLIT_X, west, east), control)
+            data = {
+                "nir08": np.rint((0.125 * (1 + value) - offset) / 0.0001).astype("uint16"),
+                "swir22": np.rint((0.125 * (1 - value) - offset) / 0.0001).astype("uint16"),
+                "scl": {"clear": np.full_like(board, 4), "cloud": np.full_like(board, 9),
+                        "white": board, "black": np.where(board == 4, 8, 4).astype("uint8")}[rule],
+            }
+            hrefs = {}
+            for band, values in data.items():
+                hrefs[band] = root / f"{tile}_{day}_{band}.tif"
+                _write_cog(hrefs[band], values, bounds)
+            item = _stac_item(f"REC_{tile}_{day.replace('-', '')}", f"{day}T18:45:{k * 20:02d}Z", bounds, hrefs)
+            for band in ("nir08", "swir22"):
+                item["assets"][band]["raster:bands"][0]["offset"] = offset
+            items.append(item)
+
+    aoi_utm = gpd.GeoSeries([box(*SYN_AOI_UTM)], crs=S2_EPSG)
+    return {"items": items, "aoi": aoi_utm.to_crs(4326), "aoi_utm": aoi_utm}
+
+
+@pytest.fixture
+def recovery_config(tmp_path, recovery_scene):
+    """A FireConfig for it, offline, writing under tmp_path/out."""
+    import json
+    from datetime import date
+
+    import geopandas as gpd
+
+    from burnsev.config import FireConfig
+
+    items = tmp_path / "rec_items.json"
+    items.write_text(json.dumps({"type": "FeatureCollection", "features": recovery_scene["items"]}),
+                     encoding="utf-8")
+    perimeter = tmp_path / "rec_perimeter.geojson"
+    gpd.GeoDataFrame(geometry=recovery_scene["aoi"]).to_file(perimeter, driver="GeoJSON")
+    return FireConfig(
+        name="rec_2025", perimeter=perimeter, items=items, out_dir=tmp_path / "out",
+        fire_start=date(2025, 1, 7), fire_end=date(2025, 1, 31),
+        pre_window=(date(2024, 12, 1), date(2025, 1, 6)),
+        post_window=(date(2025, 2, 1), date(2025, 2, 28)),
+    )

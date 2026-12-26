@@ -19,6 +19,10 @@ Three decisions that differ from the issue text, and why
 * ``resolution_m`` is in the fact table, so 10 m and 20 m runs can't be mixed
   without it showing.
 
+Phase 11 adds ``fact_recovery``: one row per fire, zone, class and month. Its
+numbers are medians and fractions, which can't be added up or averaged again.
+``BATCH_TABLES`` are the ones ``burnsev batch`` writes.
+
 Grain of ``fact_class_area``: one row per fire, zone and class. Phase 9 has one
 zone, the whole perimeter. Phase 10 adds census tracts, so the same hectares
 appear once per zone TYPE: always filter on ``dim_zone.zone_type`` before
@@ -26,7 +30,7 @@ summing.
 
 What is done for you vs. what you write
 ---------------------------------------
-* Done: ``TableSpec``, ``TABLES``.
+* Done: ``TableSpec``, ``TABLES``, ``BATCH_TABLES``.
 * YOU WRITE: ``conform``, ``check_foreign_keys``.
 """
 from __future__ import annotations
@@ -107,7 +111,31 @@ TABLES: dict[str, TableSpec] = {
             "class_key": ("dim_severity_class", "class_key"),
         },
     ),
+    # Phase 11, written by scripts/recovery_series.py
+    "fact_recovery": TableSpec(
+        pa.schema([
+            _col("fire_id", pa.string()),
+            _col("zone_id", pa.string()),
+            _col("class_key", pa.string()),
+            _col("class_id", pa.int64()),
+            _col("month", pa.date32()),            # the first of the month
+            _col("n_pixels", pa.int64()),
+            _col("median_nbr", pa.float64(), nullable=True),         # null = nothing clear
+            _col("control_nbr", pa.float64(), nullable=True),
+            _col("recovery", pa.float64(), nullable=True),           # also null for class 0
+            _col("recovery_adjusted", pa.float64(), nullable=True),
+            _col("valid_fraction", pa.float64()),
+        ]),
+        key=("fire_id", "zone_id", "class_key", "month"),
+        foreign_keys={
+            "fire_id": ("dim_fire", "fire_id"),
+            "zone_id": ("dim_zone", "zone_id"),
+            "class_key": ("dim_severity_class", "class_key"),
+        },
+    ),
 }
+
+BATCH_TABLES = ("dim_fire", "dim_severity_class", "dim_zone", "fact_class_area")
 
 
 # --------------------------------------------------------------------------

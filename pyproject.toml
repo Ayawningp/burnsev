@@ -25,7 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Phase 6: viz.py needs pandas + matplotlib; the notebook needs a kernel.
-demo = ["pandas>=2", "matplotlib>=3.8", "jupyterlab>=4", "ipykernel>=6", "papermill>=2.6"]
+demo = ["pandas>=2", "matplotlib>=3.8", "jupyterlab>=4", "ipykernel>=6", "papermill>=2.6", "psutil>=5.9"]
 # The test suite executes the notebook, so dev includes demo.
 dev = ["pytest>=7", "burnsev[demo]"]
 

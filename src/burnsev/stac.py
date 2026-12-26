@@ -23,6 +23,7 @@ from typing import Sequence
 from typing import Any
 from collections import defaultdict
 
+from shapely import intersects
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
@@ -285,3 +286,57 @@ def post_candidates(
         remaining_items = [it for it in remaining_items if acquisition_date(it) != post_date]
 
     return result
+
+
+# --------------------------------------------------------------------------
+# YOU WRITE: Phase 11, every usable scene in a long window
+# --------------------------------------------------------------------------
+
+def search_series(
+    aoi, start: date, end: date, *, max_cloud: float = 60.0
+) -> list[dict]:
+    """All items over ``aoi`` from ``start`` to ``end``, for a time series.
+
+    ``select_scenes`` wants the one best date. A series wants every date that
+    shows any part of the fire: clouds are masked per pixel later, and a tile
+    that covers half the fire still helps that half.
+
+    Rules
+    -----
+    * ``assert_crs`` (EPSG:4326) and ``start <= end`` (else ``ValueError``)
+      before any network call.
+    * Search with ``search_items``, passing ``max_cloud`` on.
+    * Drop items whose footprint misses the AOI itself. ``search_items`` sends the
+      convex hull, which also catches neighbours of a bent fire.
+    * An item that comes back twice is kept once (by ``id``).
+    * Sorted by ``properties.datetime``, then ``id``, so the same search always gives the
+      same series.
+    * Nothing left -> ``NoSceneError`` naming both dates and ``max_cloud``.
+    """
+    assert_crs(aoi, "EPSG:4326")
+    if start > end:
+        raise ValueError("start date must be before or equal to end date")
+
+    items = search_items(aoi, start, end, max_cloud=max_cloud)
+
+    aoi_geom = aoi.union_all()
+    seen_ids: set[str] = set()
+    unique_items: list[dict] = []
+
+    for it in items:
+        item_id = it["id"]
+        if item_id in seen_ids:
+            continue
+        if shape(it["geometry"]).intersects(aoi_geom):
+            seen_ids.add(item_id)
+            unique_items.append(it)
+
+    if not unique_items:
+        raise NoSceneError(
+            f"No scenes found between {start} and {end} with max_cloud={max_cloud}"
+        )
+
+    return sorted(
+        unique_items,
+        key=lambda it: (it["properties"]["datetime"], it["id"]),
+    )

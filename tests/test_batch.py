@@ -22,11 +22,11 @@ from burnsev.batch import BatchReport, FireFailure, FireRun, run_batch, utm_mism
 from burnsev.cli import EXIT_SOME_FAILED, expand_patterns, main
 from burnsev.config import FIRES, load_config
 from burnsev.export import TABLES_PROVENANCE
-from burnsev.schema import TABLES
+from burnsev.schema import BATCH_TABLES
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 23, 20, 0, tzinfo=timezone.utc)
-TABLE_FILES = sorted([*(f"{name}.parquet" for name in TABLES), TABLES_PROVENANCE])
+TABLE_FILES = sorted([*(f"{name}.parquet" for name in BATCH_TABLES), TABLES_PROVENANCE])
 
 
 @pytest.fixture(autouse=True)

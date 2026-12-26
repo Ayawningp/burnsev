@@ -25,6 +25,11 @@ def frames():
             {"fire_id": "a_2025", "zone_id": "z", "class_key": f"x:{k}", "class_id": k,
              "index": "x", "hectares": ha, "masked_hectares": 0.0, "resolution_m": 20.0}
             for k, ha in ((0, 10.0), (1, 20.0))]),
+        "fact_recovery": pd.DataFrame([
+            {"fire_id": "a_2025", "zone_id": "z", "class_key": f"x:{k}", "class_id": k,
+             "month": dt.date(2025, 3, 1), "n_pixels": 9, "median_nbr": 0.2, "control_nbr": 0.5,
+             "recovery": r, "recovery_adjusted": r, "valid_fraction": 1.0}
+            for k, r in ((0, None), (1, 0.4))]),
     }
 
 
@@ -154,5 +159,5 @@ def test_unused_dimension_rows_are_fine():
 
 def test_dimensions_alone_are_fine():
     tables = conformed()
-    del tables["fact_class_area"]
+    del tables["fact_class_area"], tables["fact_recovery"]
     check_foreign_keys(tables)

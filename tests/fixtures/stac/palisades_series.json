@@ -1,0 +1,2929 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250201T184431_L2A",
+   "properties": {
+    "eo:cloud_cover": 15.756986,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-02-01T18:45:30.242000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250201T184431_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12208519aadb0a843fd76a18b232438fa743971e521ac8103b024afedbf23df86658",
+     "file:size": 46089453,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250201T184431_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122069399af0612a6bb89ebebdf6858c0789afc15499d76c651f655d500f3af8c049",
+     "file:size": 44484284,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250201T184431_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220686741cfa0dab8a18c5218520afa6f108859179b4ae295cb70052322486f7281",
+     "file:size": 1892828,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250211T183904_L2A",
+   "properties": {
+    "eo:cloud_cover": 22.375652,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-02-11T18:45:28.574000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250211T183904_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122038f2c0067eaa6d64ccfba061459f72ff440bf9210b892a76f8e53ae807440b4b",
+     "file:size": 50132506,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250211T183904_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12203ebd66fb9beefa92e1415bd6fac6deea769109804ccfde9b542272c51acc9219",
+     "file:size": 48452961,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250211T183904_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220404d03bec5a229fb13f78905e4038df7bb41325018e58299acd2eed4ca3e96ac",
+     "file:size": 2206631,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250221T183723_L2A",
+   "properties": {
+    "eo:cloud_cover": 4.984134,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-02-21T18:45:25.463000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250221T183723_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220a5e314c748dc6d7e3d9456e2ea3a72b0211999badf44768cf1d70ecf8fe4ee20",
+     "file:size": 47485465,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250221T183723_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12209de8f0aef6d8a68e4b061d3b30ef667cea90e2e3b27b32ad114566ca4fcdb614",
+     "file:size": 45704608,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2C_T11SLT_20250221T183723_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "122059f6a5494dca6fe5e109d4faa35fcae90ab8a3444f7391044471787f50de9fb0",
+     "file:size": 1659915,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_T11SLT_20250226T184005_L2A",
+   "properties": {
+    "eo:cloud_cover": 54.565293,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-02-26T18:45:06.286000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2B_T11SLT_20250226T184005_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220ff456cb9f705bc0193ca22fe8271db99cfd8274d4914c1a9b4e3c47f2cb01b5c",
+     "file:size": 61476162,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2B_T11SLT_20250226T184005_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220afdca133308d9677b1946b6eafab0d54197c07f1a82f237e354fb4316c0e06ae",
+     "file:size": 60304593,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/2/S2B_T11SLT_20250226T184005_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "12200f5f56c52f17f2727e575cd0bb53b8309628d4d35a44629b00fdff110e1588cb",
+     "file:size": 1942055,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250303T184116_L2A",
+   "properties": {
+    "eo:cloud_cover": 2.40253,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-03T18:45:27.502000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250303T184116_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220a10dad5b9e862152a4a936aa11f2d0f09f32143c956bad082f14c4493fbdb0a0",
+     "file:size": 52395522,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250303T184116_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122007db27622e3d2a3363410897588262b40b69f32231487d3e5fc7666d5fb830e2",
+     "file:size": 48737636,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250303T184116_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "122058146287cab71ecd596367726bb4781df8c313de9be4bbfa05ef7ea48ac3b69e",
+     "file:size": 2096949,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_T11SLT_20250308T184359_L2A",
+   "properties": {
+    "eo:cloud_cover": 1.772944,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-08T18:45:05.905000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250308T184359_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220e66c39d5cd44c30ee121ca08acc89fbc3fc221cb3d00efc54067ea4e259c1b7c",
+     "file:size": 46822247,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250308T184359_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220208de4843238e9dcb543c4ba000ee40887e9f40fe58708aafbba5336ee13bbdc",
+     "file:size": 44455917,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250308T184359_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "122038c952ad7eae918bfa6be468d59006e4dab892fb3d4fc7d1cc239b9cec9f33ae",
+     "file:size": 2062776,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250313T183641_L2A",
+   "properties": {
+    "eo:cloud_cover": 35.113335,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-13T18:45:26.129000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250313T183641_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122088c6150264b0138cb76269a0f69ab3d972724f5b8aeb73a94472f16531d2ca06",
+     "file:size": 54045747,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250313T183641_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220f846bb1c1ac60b69d983a59f948381399aa29029e9ccdc76f16599429ca92ccc",
+     "file:size": 50737839,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250313T183641_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220f14cdc0cd9def6c548ce08d3c47f2fca6a3fa214e39fd08397d8c5113befea5f",
+     "file:size": 2706129,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2A_T11SLT_20250315T183823_L2A",
+   "properties": {
+    "eo:cloud_cover": 47.652751,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-15T18:45:15.712000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2A_T11SLT_20250315T183823_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220a953e9fe81adc9b723f5334e8db8d7f994fc923b10090bd78b65cf40c0918187",
+     "file:size": 48347935,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2A_T11SLT_20250315T183823_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12203d4e2430f1774bb620f50c7acf75c05046d457c213ccf34073e96aa61ad51d1d",
+     "file:size": 44577935,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2A_T11SLT_20250315T183823_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220cedc66f675265a74ba3f68bf2da68e3e07ddb0d3f27e4ca21b5bd746ba74beec",
+     "file:size": 1837868,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_T11SLT_20250318T183352_L2A",
+   "properties": {
+    "eo:cloud_cover": 1.037339,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-18T18:45:05.636000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250318T183352_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122076c1743abb75df8733498f8a2da2ffe141ec61f8e30cafff8626a66def0524a0",
+     "file:size": 52202106,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250318T183352_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12201b8225ec1163af9156236a70216c6a596ddd9e73624332ae9e0c50d02a431df5",
+     "file:size": 49388465,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250318T183352_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220cfdf62cbeec34ec0ad5d8c4ccd3f7d9ae7f05796e719feacdba2b9c846806dfa",
+     "file:size": 1937900,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250323T183948_L2A",
+   "properties": {
+    "eo:cloud_cover": 12.12133,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-23T18:45:25.561000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250323T183948_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220133ea52172a1553cf23776da291e04b8462e55a39ee13430613c6f008081d50a",
+     "file:size": 54158815,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250323T183948_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12209d12efed28b32f81f2674aedd18dc5088868742a1cc170b208c1aff950fcc370",
+     "file:size": 51973142,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2C_T11SLT_20250323T183948_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220c19d021d5d47c68fe9b3d94776ea6b5cb036e19e3bdbc0212e7762361ab3c7d4",
+     "file:size": 2363316,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_T11SLT_20250328T184405_L2A",
+   "properties": {
+    "eo:cloud_cover": 22.26637,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-03-28T18:45:04.709000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250328T184405_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220793a302b4a29baeb5380298be2cd8ed6def1f53e6df8afbf4cbbfe97b6d8830b",
+     "file:size": 51316339,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250328T184405_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220b10f9fd6a9ed53055e5d0785665ba084399b2d398df8f55612ce93e022e07357",
+     "file:size": 48798000,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/3/S2B_T11SLT_20250328T184405_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "12208191cf39c9ac4aa9e8bd624497d568658b032c9062515fed451bf80f711bb353",
+     "file:size": 2252677,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250402T184337_L2A",
+   "properties": {
+    "eo:cloud_cover": 10.215965,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-04-02T18:45:26.093000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2C_T11SLT_20250402T184337_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122070815971d3a02ade8bf7331a4a2125e90457c60ed99d0be3cff2f1ed56e92816",
+     "file:size": 54813458,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2C_T11SLT_20250402T184337_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12209cf174aaf8f40db4207b468781c26ec17ab0d35cea58ddc9c8f47d069c0527e7",
+     "file:size": 51006385,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2C_T11SLT_20250402T184337_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "12204b07e8e7255620e7d05b21b6b9f31553b3be9075ddb4e8a33240996e86f8aa0d",
+     "file:size": 2462574,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2A_T11SLT_20250404T184021_L2A",
+   "properties": {
+    "eo:cloud_cover": 0.339903,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-04-04T18:45:15.164000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2A_T11SLT_20250404T184021_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220e729c2d9fa55ce32cc311842d1d74a81147af33322bdcdf361f891247c9334ba",
+     "file:size": 47625578,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2A_T11SLT_20250404T184021_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220a15db47611898a53d98f417f30918df72ef104f7091c88004c697eb4581a930a",
+     "file:size": 44428380,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2A_T11SLT_20250404T184021_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "1220d2a9ea169f08f517ea2c0a7a509ad59ca4d8ef9566b28c18395c94eb6f93d5fd",
+     "file:size": 1763575,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_T11SLT_20250407T184304_L2A",
+   "properties": {
+    "eo:cloud_cover": 2.842933,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-04-07T18:45:04.372000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2B_T11SLT_20250407T184304_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220725f2173e327138b3890c41fc79e3c9532f2188347cdc2cbb7ab2bbf3d5aae53",
+     "file:size": 49553478,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2B_T11SLT_20250407T184304_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12205a3de01119e8e639c8af21914fd279de221f219a2f95e1d9bf0140e7d81b8726",
+     "file:size": 47019409,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2B_T11SLT_20250407T184304_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "122042c1ccacf28d9293703f02844b787f9b566c8bf472bd64e773584078d4dbaad3",
+     "file:size": 1789347,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2C_T11SLT_20250422T183428_L2A",
+   "properties": {
+    "eo:cloud_cover": 10.93156,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-04-22T18:45:20.467000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.16493679715111,
+       33.97704097851483
+      ],
+      [
+       -117.97400754893431,
+       33.76031806424258
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2C_T11SLT_20250422T183428_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12209d332ce826fc300464813539b777edf13082b53a5dfc36ce67dadf392af3f335",
+     "file:size": 28347684,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2C_T11SLT_20250422T183428_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122075aab301fd596a5ed9f44f8765432e28ba756ebc2beaadc0144f1db6917fdb2a",
+     "file:size": 27538033,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2C_T11SLT_20250422T183428_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "122053f23171c771a6fe4ddf6edeb9bcb0d5da16f6da97de457116bcfff7a2d81abd",
+     "file:size": 1548036,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.760318,
+    -117.974008,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2A_T11SLT_20250424T184345_L2A",
+   "properties": {
+    "eo:cloud_cover": 58.334351,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-04-24T18:45:17.337000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2A_T11SLT_20250424T184345_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12202fe001c315c448ef2f4063885c43aed64fe3784381ef01c4160e4a6d0373ebe8",
+     "file:size": 56405102,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2A_T11SLT_20250424T184345_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "122010ddb5956061344b8c609bf7e91e9a528a960e899b1e9157218254b41b1eba51",
+     "file:size": 54197793,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2A_T11SLT_20250424T184345_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "122051efa036c1a8c1c2e3518f3ad41e411cd19b272c12e71efd5321d9b65214d6c0",
+     "file:size": 1956868,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_T11SLT_20250427T183446_L2A",
+   "properties": {
+    "eo:cloud_cover": 57.183641,
+    "proj:epsg": 32611,
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-04-27T18:45:04.407000Z"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ],
+      [
+       -119.14885662021419,
+       33.33277630652224
+      ],
+      [
+       -117.96938626406873,
+       33.34758667242361
+      ],
+      [
+       -117.98063319821665,
+       34.33772750342932
+      ],
+      [
+       -119.17376896599782,
+       34.32235671057083
+      ]
+     ]
+    ]
+   },
+   "links": [],
+   "assets": {
+    "nir08": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2B_T11SLT_20250427T183446_L2A/B8A.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "NIR 2 - 20m",
+     "eo:bands": [
+      {
+       "name": "B8A",
+       "common_name": "nir08",
+       "center_wavelength": 0.865,
+       "full_width_half_max": 0.033
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "1220a67b6774bfe3a16a939456d564f7762b7ad7f5191200c20cc9b7e32b2f7e3b22",
+     "file:size": 57175829,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "swir22": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2B_T11SLT_20250427T183446_L2A/B12.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 2.2\u03bcm - 20m",
+     "eo:bands": [
+      {
+       "name": "B12",
+       "common_name": "swir22",
+       "center_wavelength": 2.19,
+       "full_width_half_max": 0.242
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "file:checksum": "12207fae0369a95134722b50b9ba2c0c6b8530c73aa04a27dfd046ef678d32d2202c",
+     "file:size": 55393053,
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/11/S/LT/2025/4/S2B_T11SLT_20250427T183446_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      300000,
+      0,
+      -20,
+      3800040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "file:checksum": "12204f471e136d0c31899197c187f05d4f9d8b9c3656dda39ba04312fde9d80607e7",
+     "file:size": 1625916,
+     "roles": [
+      "data"
+     ]
+    }
+   },
+   "bbox": [
+    -119.173769,
+    33.332776,
+    -117.969386,
+    34.337728
+   ],
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/mgrs/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/processing/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/sentinel-2/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/view/v1.0.0/schema.json"
+   ],
+   "collection": "sentinel-2-c1-l2a"
+  }
+ ]
+}
