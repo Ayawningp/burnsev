@@ -139,6 +139,18 @@ def unburned_buffer(perimeter, inner_m: float, outer_m: float, *, exclude=None):
     return ring
 
 
+def overlap_ha(land: gpd.GeoSeries, other: gpd.GeoSeries) -> float:
+    """Hectares of ``land`` that ``other`` covers. Done for you (Phase 11).
+
+    Both in the same projected CRS in metres. Overlapping polygons count once.
+    """
+    assert_crs(other, land.crs)
+    unit = land.crs.axis_info[0].unit_name if land.crs.is_projected else "degree"
+    if unit != "metre":
+        raise ValueError(f"areas need a projected CRS in metres, got {land.crs}")
+    return float(land.union_all().intersection(other.union_all()).area / 10_000)
+
+
 # --------------------------------------------------------------------------
 # YOU WRITE: 3. the offset
 # --------------------------------------------------------------------------

@@ -98,7 +98,7 @@ SERIES_CHUNKS: dict[str, int] = {"time": 1, "x": 1024, "y": 1024}
 # Share of the perimeter with at least one clear look that month. Coastal
 # southern California has "June gloom": expect low values in May and June.
 # Choose before you see the curves, and write your reason here.
-MIN_VALID_FRACTION = 0.5
+MIN_VALID_FRACTION = 0.5 #below half, the median flags whichever pixels are clear
 
 # Looser than Phase 1's 20 %: that is the cloud over a 110 km tile. We mask
 # pixel by pixel, so a 50 % cloudy tile may still show the whole fire.

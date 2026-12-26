@@ -1,6 +1,13 @@
 """Phase 9: download the perimeters for configs/fires/. LIVE: needs network.
 
-    python scripts/fetch_perimeters.py
+    python scripts/fetch_perimeters.py                  # all of them
+    python scripts/fetch_perimeters.py franklin_2024    # only this one
+
+franklin_2024 has no config: it is not a study fire. It burned next to Palisades a
+month earlier, so Phase 11 cuts it out of the control ring.
+
+Name the fire if you already have the others. The service revises perimeters, and
+a changed file no longer matches the hash in provenance.json.
 
 Same source as the Palisades perimeter (NIFC WFIGS), but selected by
 UniqueFireIdentifier. A name matches many fires, and OBJECTID (used for
@@ -8,6 +15,7 @@ Palisades) can change when the service is rebuilt.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import urllib.parse
 import urllib.request
@@ -25,6 +33,7 @@ FIRES = {
     "eaton_2025": ("2025-CALAC-009087", 14_021),
     "airport_2024": ("2024-CAORC-127883", 23_519),
     "park_2024": ("2024-CABTU-013761", 429_603),
+    "franklin_2024": ("2024-CALAC-434928", 4_090),  # read on 2026-12-25
 }
 
 
@@ -40,7 +49,15 @@ def fetch(unique_id: str) -> dict:
 
 
 def main() -> None:
-    for fire_id, (unique_id, expected) in FIRES.items():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("fires", nargs="*", metavar="FIRE", help=f"default: all of {', '.join(FIRES)}")
+    names = p.parse_args().fires or list(FIRES)
+    unknown = [name for name in names if name not in FIRES]
+    if unknown:
+        p.error(f"unknown fire {unknown[0]!r}, choose from {', '.join(FIRES)}")
+
+    for fire_id in names:
+        unique_id, expected = FIRES[fire_id]
         found = fetch(unique_id)
         features = found.get("features", [])
         if len(features) != 1:
