@@ -1,0 +1,74 @@
+table dim_fire
+	lineageTag: ede56df3-75cb-43ce-9605-322801ce0b27
+
+	column fire_id
+		dataType: string
+		lineageTag: 3762dc66-a039-45bb-b693-0ed49619a55a
+		summarizeBy: none
+		sourceColumn: fire_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fire
+		dataType: string
+		lineageTag: bd1db27d-3279-45c2-859a-4bc44bea1744
+		summarizeBy: none
+		sourceColumn: Fire
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5bb670df-c4d4-4f42-9c72-8c54c7bdc16b
+		summarizeBy: none
+		sourceColumn: start_date
+
+		variation Variation
+			isDefault
+			relationship: 07d33499-4ce4-4433-8f20-a98841a679fd
+			defaultHierarchy: LocalDateTable_c984d3c5-84d9-427e-a0eb-be024ee6e3f1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column post_scene_id
+		dataType: string
+		lineageTag: 6df79143-dd7d-4c14-9ed9-78a31fd83527
+		summarizeBy: none
+		sourceColumn: post_scene_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column area_ha
+		dataType: double
+		lineageTag: 3c97b4c7-b02e-4991-866f-bed11af03074
+		summarizeBy: sum
+		sourceColumn: area_ha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column biome
+		dataType: string
+		lineageTag: 031eea14-b4d0-49c6-a975-ea9404a3ed85
+		summarizeBy: none
+		sourceColumn: biome
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_fire = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TablesFolder & "dim_fire.parquet")),
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"name", "Fire"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

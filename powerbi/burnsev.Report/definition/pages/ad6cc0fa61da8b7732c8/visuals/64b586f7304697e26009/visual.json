@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "64b586f7304697e26009",
+  "position": {
+    "x": 244.28571428571431,
+    "y": 680,
+    "z": 7000,
+    "height": 67.142857142857153,
+    "width": 497.14285714285717,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "High severity % is the share of measured area. Unmeasured land had no usable satellite data.\""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

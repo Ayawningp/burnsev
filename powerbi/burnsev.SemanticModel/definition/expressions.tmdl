@@ -1,0 +1,7 @@
+expression TablesFolder = "C:\Users\aypen\Projects\burnsev\outputs\tables\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c1ab8acd-3c58-4b06-a8c3-51454fd75d8b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

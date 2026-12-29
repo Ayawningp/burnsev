@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["TablesFolder","dim_fire","dim_zone","fact_class_area","dim_severity_class","fact_sensitivity"]
+
+ref table dim_fire
+ref table DateTableTemplate_ab0d984c-11ef-4316-b071-5e11ba72f7d5
+ref table LocalDateTable_c984d3c5-84d9-427e-a0eb-be024ee6e3f1
+ref table fact_class_area
+ref table dim_severity_class
+ref table dim_zone
+ref table fact_sensitivity
+
+ref cultureInfo en-US
+

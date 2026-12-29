@@ -1,0 +1,81 @@
+table dim_severity_class
+	lineageTag: d364605c-6be1-46e4-a07f-e7332962e3c0
+
+	column class_key
+		dataType: string
+		lineageTag: aab01961-39b4-4206-8de7-90547846d4f0
+		summarizeBy: none
+		sourceColumn: class_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 8790bcea-88a3-4b29-8f1e-659a78accf6b
+		summarizeBy: none
+		sourceColumn: class_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column index
+		dataType: string
+		lineageTag: c25ed794-d348-49a7-a655-3f0433c7c298
+		summarizeBy: none
+		sourceColumn: index
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 4ba78333-3ca1-4f90-a60b-82b8a237d104
+		summarizeBy: none
+		sourceColumn: name
+		sortByColumn: sort_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column lower
+		dataType: double
+		lineageTag: 6f3ece8f-dc66-4403-84b3-c9a670916897
+		summarizeBy: none
+		sourceColumn: lower
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column upper
+		dataType: double
+		lineageTag: 8da27874-64fc-4d4c-bba3-3de611d21ecc
+		summarizeBy: none
+		sourceColumn: upper
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: f7421cf5-4e2b-4384-90d6-d8ad9ca0d5de
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_severity_class = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TablesFolder & "dim_severity_class.parquet")),
+				    Effis = Table.SelectRows(Source, each [index] = "dnbr_effis")
+				in
+				    Effis
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "9e78c5569b113d853dcc",
+  "position": {
+    "x": 562.72854511970536,
+    "y": 0,
+    "z": 2000,
+    "height": 395.26777163904234,
+    "width": 571.78047882136275,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sensitivity"
+                    }
+                  },
+                  "Property": "shift"
+                }
+              },
+              "queryRef": "fact_sensitivity.shift",
+              "nativeQueryRef": "shift",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sensitivity"
+                    }
+                  },
+                  "Property": "index"
+                }
+              },
+              "queryRef": "fact_sensitivity.index",
+              "nativeQueryRef": "index",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Sens high severity %"
+                }
+              },
+              "queryRef": "fact_sensitivity.Sens high severity %",
+              "nativeQueryRef": "Sens high severity %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "310a808471c1d20d7eaa",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_sensitivity"
+              }
+            },
+            "Property": "index"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "c95cc4657ecd6698b080",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_sensitivity"
+              }
+            },
+            "Property": "shift"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "68e7349e01105e803804",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Sens high severity %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

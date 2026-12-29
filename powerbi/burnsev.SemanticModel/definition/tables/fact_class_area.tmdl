@@ -1,0 +1,171 @@
+table fact_class_area
+	lineageTag: 026419c8-fab3-4f4f-981d-6a1a1f49a56c
+
+	measure 'Measured ha' =
+			
+			VAR ZoneType = SELECTEDVALUE ( dim_zone[zone_type], "fire_perimeter" )
+			RETURN
+			    CALCULATE (
+			        SUM ( fact_class_area[hectares] ),
+			        KEEPFILTERS ( dim_zone[zone_type] = ZoneType )
+			    )
+		lineageTag: d83f6ef3-c9d0-454b-a354-2ef110c3a692
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Masked ha' =
+			
+			Var ZoneType = SELECTEDVALUE( dim_zone[zone_type], "fire_perimeter")
+			RETURN
+			    CALCULATE(
+			        SUM(fact_class_area[masked_hectares]),
+			        KEEPFILTERS( dim_zone[zone_type] = ZoneType)
+			        )
+		lineageTag: 01d77368-c042-4d6a-9b5d-b1f86d79225d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Burned ha' = ```
+			
+			    CALCULATE(
+			        [Measured ha],
+			        KEEPFILTERS( dim_severity_class[class_id] <> 0)
+			        )
+			```
+		lineageTag: c60f9360-5fb5-47a8-82a0-61277a7d6752
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'High severity %' = ```
+			
+			VAR HighHa =
+			    CALCULATE (
+			        [Measured ha],
+			        KEEPFILTERS ( dim_severity_class[name] = "High" )
+			    )
+			RETURN
+			    DIVIDE ( HighHa, [Measured ha] )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ba90c39f-ce57-4207-a97e-b6fe94c8a303
+
+	measure 'Unmeasured %' = ```
+			
+			DIVIDE( [Masked ha], 
+			    [Masked ha] + [Measured ha]
+			    )
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 499146a9-17bd-4641-84ce-ce1c11860c94
+
+	measure 'Sens high severity %' =
+			
+			Var HighSens =
+			    CALCULATE(
+			        [Sens measured ha],
+			        KEEPFILTERS( fact_sensitivity[class_name] = "High" )
+			    )
+			RETURN
+			    DIVIDE( HighSens, [Sens measured ha] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e09b3cc1-7a3c-47e2-ba98-ea52758866c7
+
+	measure 'Sens measured ha' =
+			
+			IF (
+			    HASONEVALUE ( fact_sensitivity[index] )
+			        && HASONEVALUE ( fact_sensitivity[shift] )
+			        && HASONEVALUE ( fact_sensitivity[post_date] ),
+			    CALCULATE (
+			        SUM ( fact_sensitivity[hectares] ),
+			        fact_sensitivity[class_id] <> 255
+			    )
+			)
+		lineageTag: dd6f19c2-7a5e-4752-83be-f66d22e02ce4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fire_id
+		dataType: string
+		lineageTag: 07bb1c58-f259-4d13-93d6-53318e0adff9
+		summarizeBy: none
+		sourceColumn: fire_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_id
+		dataType: string
+		lineageTag: b8dbe405-7c3e-41e1-ab73-4450dbd5dc42
+		summarizeBy: none
+		sourceColumn: zone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_key
+		dataType: string
+		lineageTag: a6e54a6e-4b80-4df4-9e5b-15ca20ac5baf
+		summarizeBy: none
+		sourceColumn: class_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c2da3e0c-3d36-49b4-86eb-6467ea4e026f
+		summarizeBy: sum
+		sourceColumn: class_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column index
+		dataType: string
+		lineageTag: e98eb8b2-77c9-439e-a813-5ea0b3159449
+		summarizeBy: none
+		sourceColumn: index
+
+		annotation SummarizationSetBy = Automatic
+
+	column hectares
+		dataType: double
+		lineageTag: 34d6c9ee-c926-4abc-8946-325dbd0cc9e8
+		summarizeBy: sum
+		sourceColumn: hectares
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column masked_hectares
+		dataType: double
+		lineageTag: 3e64b3f6-ea55-4fcf-ad49-a45db36cfd39
+		summarizeBy: sum
+		sourceColumn: masked_hectares
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column resolution_m
+		dataType: double
+		lineageTag: f8d5f265-fcd9-43ec-8875-a5345af5d205
+		summarizeBy: sum
+		sourceColumn: resolution_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_class_area = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TablesFolder & "fact_class_area.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

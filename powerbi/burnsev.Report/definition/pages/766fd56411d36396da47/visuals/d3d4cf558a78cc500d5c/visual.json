@@ -1,0 +1,115 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "d3d4cf558a78cc500d5c",
+  "position": {
+    "x": 1134.5090239410681,
+    "y": 0,
+    "z": 3000,
+    "height": 395.26777163904234,
+    "width": 571.78047882136275,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sensitivity"
+                    }
+                  },
+                  "Property": "index"
+                }
+              },
+              "queryRef": "fact_sensitivity.index",
+              "nativeQueryRef": "index",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sensitivity"
+                    }
+                  },
+                  "Property": "shift"
+                }
+              },
+              "queryRef": "fact_sensitivity.shift",
+              "nativeQueryRef": "shift"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Sens high severity %"
+                }
+              },
+              "queryRef": "fact_sensitivity.Sens high severity %",
+              "nativeQueryRef": "Sens high severity %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_class_area"
+                  }
+                },
+                "Property": "Sens high severity %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Palisades: high severity % by method'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

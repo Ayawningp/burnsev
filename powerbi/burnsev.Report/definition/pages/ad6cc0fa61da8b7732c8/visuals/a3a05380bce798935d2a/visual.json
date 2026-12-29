@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a3a05380bce798935d2a",
+  "position": {
+    "x": 206.19049072265631,
+    "y": 112.38093784877246,
+    "z": 2000,
+    "height": 280,
+    "width": 138.57142857142858,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Burned ha"
+                }
+              },
+              "queryRef": "fact_class_area.Burned ha",
+              "nativeQueryRef": "Burned ha"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

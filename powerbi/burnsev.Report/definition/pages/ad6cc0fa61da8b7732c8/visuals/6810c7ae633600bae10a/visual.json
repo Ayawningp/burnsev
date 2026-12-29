@@ -1,0 +1,112 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6810c7ae633600bae10a",
+  "position": {
+    "x": 244.28571428571431,
+    "y": 400,
+    "z": 0,
+    "height": 280,
+    "width": 497.5,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_fire"
+                    }
+                  },
+                  "Property": "Fire"
+                }
+              },
+              "queryRef": "dim_fire.name",
+              "nativeQueryRef": "Fire"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Measured ha"
+                }
+              },
+              "queryRef": "fact_class_area.Measured ha",
+              "nativeQueryRef": "Measured ha"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Burned ha"
+                }
+              },
+              "queryRef": "fact_class_area.Burned ha",
+              "nativeQueryRef": "Burned ha"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "High severity %"
+                }
+              },
+              "queryRef": "fact_class_area.High severity %",
+              "nativeQueryRef": "High severity %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Unmeasured %"
+                }
+              },
+              "queryRef": "fact_class_area.Unmeasured %",
+              "nativeQueryRef": "Unmeasured %",
+              "displayName": "Unmeasured %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_fire"
+                  }
+                },
+                "Property": "Fire"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

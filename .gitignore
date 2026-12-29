@@ -79,3 +79,7 @@ outputs/
 
 # Windows
 desktop.ini
+
+# Power BI local settings and cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

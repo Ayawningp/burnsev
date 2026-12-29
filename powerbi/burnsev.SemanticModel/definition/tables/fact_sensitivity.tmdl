@@ -1,0 +1,94 @@
+table fact_sensitivity
+	lineageTag: 8e7b32d0-f34a-421d-ac45-2b150039a1bc
+
+	column fire_id
+		dataType: string
+		lineageTag: db28acf3-1d6f-4ab8-8a32-1ee8b2a7ceba
+		summarizeBy: none
+		sourceColumn: fire_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column index
+		dataType: string
+		lineageTag: eddb78d1-00f8-4c70-8248-859663ba0e3a
+		summarizeBy: none
+		sourceColumn: index
+
+		annotation SummarizationSetBy = Automatic
+
+	column shift
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 15f9ad5a-fcef-4321-b1e2-beb56e8eecc5
+		summarizeBy: none
+		sourceColumn: shift
+
+		annotation SummarizationSetBy = User
+
+	column post_date
+		dataType: string
+		lineageTag: 2efc311b-fc7a-4565-800d-9e362d168576
+		summarizeBy: none
+		sourceColumn: post_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column scene_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 8545fc01-40e0-404d-9494-99e6c1a8fdbe
+		summarizeBy: sum
+		sourceColumn: scene_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c4ecb3d-be62-44fc-9ced-a7329eb848fd
+		summarizeBy: sum
+		sourceColumn: class_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_name
+		dataType: string
+		lineageTag: 44cfe25e-7841-4958-904e-761897b5acda
+		summarizeBy: none
+		sourceColumn: class_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column hectares
+		dataType: double
+		lineageTag: 655ea859-5ebf-4863-bad4-ef7f0d8e240e
+		summarizeBy: sum
+		sourceColumn: hectares
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fraction_of_perimeter
+		dataType: double
+		lineageTag: 5ea805e9-1595-4698-9001-8f1f228772ce
+		summarizeBy: sum
+		sourceColumn: fraction_of_perimeter
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_sensitivity = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TablesFolder & "fact_sensitivity.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

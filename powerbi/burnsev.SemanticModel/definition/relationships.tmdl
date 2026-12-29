@@ -1,0 +1,21 @@
+relationship 07d33499-4ce4-4433-8f20-a98841a679fd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_fire.start_date
+	toColumn: LocalDateTable_c984d3c5-84d9-427e-a0eb-be024ee6e3f1.Date
+
+relationship AutoDetected_acc2b3b5-9e86-4d4c-98e2-1328d1e9d3eb
+	fromColumn: fact_class_area.fire_id
+	toColumn: dim_fire.fire_id
+
+relationship AutoDetected_acd4b553-64a6-4499-8a72-9dcecb2bb578
+	fromColumn: fact_class_area.class_key
+	toColumn: dim_severity_class.class_key
+
+relationship AutoDetected_de7dc855-b466-4eb5-829c-76090a0bc79f
+	fromColumn: fact_class_area.zone_id
+	toColumn: dim_zone.zone_id
+
+relationship b7ea203a-ca52-347a-e499-59dc2fa44313
+	fromColumn: fact_sensitivity.fire_id
+	toColumn: dim_fire.fire_id
+

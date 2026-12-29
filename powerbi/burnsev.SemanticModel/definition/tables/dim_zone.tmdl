@@ -1,0 +1,49 @@
+table dim_zone
+	lineageTag: 33503126-0f5f-4fdc-8f45-92ba19183126
+
+	column zone_id
+		dataType: string
+		lineageTag: e0ab4c0d-3a5d-4b27-93a5-8322470c3cb3
+		summarizeBy: none
+		sourceColumn: zone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_type
+		dataType: string
+		lineageTag: e9a2b0b6-a637-4609-ad87-d1267bce70d7
+		summarizeBy: none
+		sourceColumn: zone_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 45b858ae-d0b7-4a20-9625-15cb6a477de2
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column area_ha
+		dataType: double
+		lineageTag: e53fa6ba-8579-4b5d-b900-36eac05fa7c7
+		summarizeBy: none
+		sourceColumn: area_ha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_zone = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TablesFolder & "dim_zone.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

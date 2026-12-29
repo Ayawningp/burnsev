@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "99b6e7b141874060518d",
+  "position": {
+    "x": 1134,
+    "y": 396,
+    "z": 3001,
+    "height": 150,
+    "width": 552,
+    "tabOrder": 3001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "For the Palisades fire, the choice of thresholds matters more than the choice of index. Switching between the dnbr and dnbr_effis thresholds, with the same index, moves the high severity estimate by 36 percentage points, while switching between the other four indices moves it by only 13. Quoting \"31.84% of measured land burned at high severity\" is therefore misleading unless you also name the index and thresholds used."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
