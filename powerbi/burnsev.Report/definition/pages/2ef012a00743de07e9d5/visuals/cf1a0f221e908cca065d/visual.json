@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "cf1a0f221e908cca065d",
+  "position": {
+    "x": 458.85767631333277,
+    "y": 410.19095306797931,
+    "z": 3002,
+    "height": 410,
+    "width": 330,
+    "tabOrder": 3002
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "In Eaton, the tract with 28% high severity is mostly wildland, while 12 of the other 14 colored tracts, mostly neighborhoods, are under 3%. Burn indices mainly track vegetation loss, so a pale tract does not mean little property damage: at Palisades, the same method caught only 13 of 6,688 destroyed buildings."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

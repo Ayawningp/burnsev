@@ -320,34 +320,6 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "8b95f78f5d079937c8b4",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_fire"
-              }
-            },
-            "Property": "Fire"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "6a66cac04e3405c13099",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fact_class_area"
-              }
-            },
-            "Property": "Measured ha"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
         "name": "224ed3b205757223907a",
         "field": {
           "Column": {

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6ecac221e07d14215c85",
+  "position": {
+    "x": 1620,
+    "y": 0,
+    "z": 3000,
+    "height": 300,
+    "width": 300,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Tract in fire %"
+                }
+              },
+              "queryRef": "fact_class_area.Tract in fire %",
+              "nativeQueryRef": "Tract in fire %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7d4981655000cc690444",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Tract in fire %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

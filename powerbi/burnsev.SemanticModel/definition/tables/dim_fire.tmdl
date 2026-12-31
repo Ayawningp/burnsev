@@ -24,11 +24,6 @@ table dim_fire
 		summarizeBy: none
 		sourceColumn: start_date
 
-		variation Variation
-			isDefault
-			relationship: 07d33499-4ce4-4433-8f20-a98841a679fd
-			defaultHierarchy: LocalDateTable_c984d3c5-84d9-427e-a0eb-be024ee6e3f1.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date

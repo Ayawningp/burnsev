@@ -50,6 +50,32 @@
           "type": "BaseTheme"
         }
       ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "airport_202441536168780743266.topojson",
+          "path": "airport_202441536168780743266.topojson",
+          "type": "ShapeMap"
+        },
+        {
+          "name": "eaton_20255322449949561825.topojson",
+          "path": "eaton_20255322449949561825.topojson",
+          "type": "ShapeMap"
+        },
+        {
+          "name": "palisades7039306121033793.topojson",
+          "path": "palisades7039306121033793.topojson",
+          "type": "ShapeMap"
+        },
+        {
+          "name": "park_20245141639332950498.topojson",
+          "path": "park_20245141639332950498.topojson",
+          "type": "ShapeMap"
+        }
+      ]
     }
   ],
   "settings": {

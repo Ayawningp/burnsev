@@ -1,0 +1,129 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "905df05216c801115509",
+  "position": {
+    "x": 10,
+    "y": 410,
+    "z": 3001,
+    "height": 282.85714285714289,
+    "width": 448.57142857142861,
+    "tabOrder": 3001
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_fire"
+                    }
+                  },
+                  "Property": "Fire"
+                }
+              },
+              "queryRef": "dim_fire.Fire",
+              "nativeQueryRef": "Fire"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "High severity %"
+                }
+              },
+              "queryRef": "fact_class_area.High severity %",
+              "nativeQueryRef": "High severity %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_class_area"
+                    }
+                  },
+                  "Property": "Avg of tract %"
+                }
+              },
+              "queryRef": "fact_class_area.Avg of tract %",
+              "nativeQueryRef": "Avg of tract %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_class_area"
+                  }
+                },
+                "Property": "Avg of tract %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "692e9867d998aa31735c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_fire"
+              }
+            },
+            "Property": "Fire"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "3ba7fa0506b869ea3665",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "High severity %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "f087425dcd59c78dd352",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Avg of tract %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
