@@ -11,13 +11,16 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["TablesFolder","dim_fire","dim_zone","fact_class_area","dim_severity_class","fact_sensitivity"]
+annotation PBI_QueryOrder = ["TablesFolder","dim_fire","dim_zone","fact_class_area","dim_severity_class","fact_sensitivity","fact_recovery","fact_confusion"]
 
 ref table dim_fire
 ref table fact_class_area
 ref table dim_severity_class
 ref table dim_zone
 ref table fact_sensitivity
+ref table fact_recovery
+ref table fact_confusion
+ref table dim_date
 
 ref cultureInfo en-US
 

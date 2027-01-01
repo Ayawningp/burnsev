@@ -1,0 +1,53 @@
+table dim_date
+	lineageTag: bc753420-55fc-400f-b1ac-d2afa0f857fd
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 604af2d8-5f28-4342-bafd-aee3ea2f1721
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 049ca1c2-ce8b-47ea-b857-d2bdd33be77e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month start'
+		formatString: General Date
+		lineageTag: 68616a20-380c-41e0-acec-aa2e27e2df2e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month start]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month name'
+		lineageTag: 223d2a48-1264-4f42-95fc-c825f1ab4706
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month name]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				    "Month name", FORMAT ( [Date], "mmm" )
+				)
+
+	annotation PBI_Id = 2f86fd674da444c28b4a9a798fb0a36b
+

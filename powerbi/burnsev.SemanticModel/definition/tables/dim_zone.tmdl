@@ -28,7 +28,7 @@ table dim_zone
 	column area_ha
 		dataType: double
 		lineageTag: e53fa6ba-8579-4b5d-b900-36eac05fa7c7
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: area_ha
 
 		annotation SummarizationSetBy = Automatic

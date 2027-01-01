@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "5737b944907093070c5c",
+  "position": {
+    "x": 10.428583552575745,
+    "y": 733.47704319782736,
+    "z": 2000,
+    "height": 97.333446490706947,
+    "width": 1910.168887380124,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Between August 2025 and August 2026, Eaton kept recovering, with high severity areas going from 33.3% to 51.7% of their lost NBR, while Palisades stayed flat, moving less than 2 percentage points in all three classes shown. Don't quote the winter peak: it most likely reflects grass that greens up with the rain and dries out by summer, not lasting recovery.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

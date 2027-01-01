@@ -13,7 +13,7 @@ table dim_severity_class
 		dataType: int64
 		formatString: 0
 		lineageTag: 8790bcea-88a3-4b29-8f1e-659a78accf6b
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: class_id
 
 		annotation SummarizationSetBy = Automatic
@@ -40,7 +40,7 @@ table dim_severity_class
 	column lower
 		dataType: double
 		lineageTag: 6f3ece8f-dc66-4403-84b3-c9a670916897
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: lower
 
 		annotation SummarizationSetBy = Automatic
@@ -50,7 +50,7 @@ table dim_severity_class
 	column upper
 		dataType: double
 		lineageTag: 8da27874-64fc-4d4c-bba3-3de611d21ecc
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: upper
 
 		annotation SummarizationSetBy = Automatic
@@ -61,7 +61,7 @@ table dim_severity_class
 		dataType: int64
 		formatString: 0
 		lineageTag: f7421cf5-4e2b-4384-90d6-d8ad9ca0d5de
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: sort_order
 
 		annotation SummarizationSetBy = Automatic

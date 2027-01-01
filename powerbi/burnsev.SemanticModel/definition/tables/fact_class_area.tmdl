@@ -105,12 +105,6 @@ table fact_class_area
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: f2f1fa56-d73e-4de5-89b3-de097c679833
 
-	measure 'Avg of tract %' =
-			
-			AVERAGEX ( VALUES ( dim_zone[zone_id] ), [Tract high severity %] )
-		formatString: 0.00%;-0.00%;0.00%
-		lineageTag: 8bd14693-bc9f-443b-b0b4-658bf0bebcbc
-
 	column fire_id
 		dataType: string
 		lineageTag: 07bb1c58-f259-4d13-93d6-53318e0adff9

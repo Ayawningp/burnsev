@@ -7,7 +7,7 @@
     "z": 3000,
     "height": 300,
     "width": 300,
-    "tabOrder": 6000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -34,23 +34,5 @@
       }
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "7d4981655000cc690444",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fact_class_area"
-              }
-            },
-            "Property": "Tract in fire %"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

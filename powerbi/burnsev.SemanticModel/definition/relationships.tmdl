@@ -14,3 +14,23 @@ relationship b7ea203a-ca52-347a-e499-59dc2fa44313
 	fromColumn: fact_sensitivity.fire_id
 	toColumn: dim_fire.fire_id
 
+relationship 9f659491-ba79-2b86-a11b-eb5f3932848c
+	fromColumn: fact_recovery.fire_id
+	toColumn: dim_fire.fire_id
+
+relationship 212981db-6206-8a50-5407-987cdf8bfc3c
+	fromColumn: fact_recovery.zone_id
+	toColumn: dim_zone.zone_id
+
+relationship c7b2ca3c-6980-b29c-e5f0-441d57a31199
+	fromColumn: fact_recovery.class_key
+	toColumn: dim_severity_class.class_key
+
+relationship 962b9217-ba57-fbd4-866d-45ada2cc9908
+	fromColumn: fact_recovery.month
+	toColumn: dim_date.Date
+
+relationship 2ad838b3-f067-5f9b-ec5e-590b945e78b8
+	fromColumn: fact_confusion.fire_id
+	toColumn: dim_fire.fire_id
+

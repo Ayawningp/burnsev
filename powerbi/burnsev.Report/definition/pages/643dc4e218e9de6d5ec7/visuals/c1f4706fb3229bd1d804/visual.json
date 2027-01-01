@@ -7,7 +7,7 @@
     "z": 4000,
     "height": 300,
     "width": 300,
-    "tabOrder": 7000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -34,23 +34,5 @@
       }
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "2a7ecda0e427542c5e0c",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fact_class_area"
-              }
-            },
-            "Property": "Unmeasured %"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "89b8103a24de22b6d7b7",
+  "position": {
+    "x": 250.28600526181788,
+    "y": 0,
+    "z": 1000,
+    "height": 279.83365866078248,
+    "width": 382.3813969277773,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_confusion"
+                    }
+                  },
+                  "Property": "predicted_class"
+                }
+              },
+              "queryRef": "fact_confusion.predicted_class",
+              "nativeQueryRef": "predicted_class",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_confusion"
+                    }
+                  },
+                  "Property": "reference_class"
+                }
+              },
+              "queryRef": "fact_confusion.reference_class",
+              "nativeQueryRef": "reference_class",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_confusion"
+                    }
+                  },
+                  "Property": "Points"
+                }
+              },
+              "queryRef": "fact_confusion.Points",
+              "nativeQueryRef": "Points"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What inspectors found (rows) vs what the satellite said (columns)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "5091a7166c71898eb212",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_confusion"
+              }
+            },
+            "Property": "reference_class"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "7d912d31e30c8401e505",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_confusion"
+              }
+            },
+            "Property": "predicted_class"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d44cae851ea314672b18",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_confusion"
+              }
+            },
+            "Property": "Points"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

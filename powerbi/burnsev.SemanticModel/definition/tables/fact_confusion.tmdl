@@ -1,0 +1,87 @@
+table fact_confusion
+	lineageTag: a67b3309-87ea-469a-a589-37dec70f0056
+
+	measure Points =
+			
+			VAR ZoneType = SELECTEDVALUE ( fact_confusion[group], "all" )
+			RETURN
+			    CALCULATE (
+			        SUM ( fact_confusion[count] ),
+			        KEEPFILTERS ( fact_confusion[group] = ZoneType )
+			    )
+		formatString: 0
+		lineageTag: 15c9dee9-0b77-4e4a-ad86-c9a240e26333
+
+	measure 'Agreement %' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        [Points],
+			        fact_confusion[reference_class] = fact_confusion[predicted_class]
+			    ),
+			    [Points]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 63a355cb-6e0c-426e-ac3c-c2e5a8e1af65
+
+	column fire_id
+		dataType: string
+		lineageTag: 0a5d706f-8e5e-42b3-a66a-8020d344aba9
+		summarizeBy: none
+		sourceColumn: fire_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reference_source
+		dataType: string
+		lineageTag: 788b88a7-88c5-4ee3-95c4-a5fc12477d23
+		summarizeBy: none
+		sourceColumn: reference_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column group
+		dataType: string
+		lineageTag: 596d0a27-58ba-464a-b15e-9badb84f7bd8
+		summarizeBy: none
+		sourceColumn: group
+
+		annotation SummarizationSetBy = Automatic
+
+	column reference_class
+		dataType: string
+		lineageTag: 9f4d42d1-8c1c-40ab-8e5c-98ee9a36d477
+		summarizeBy: none
+		sourceColumn: reference_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted_class
+		dataType: string
+		lineageTag: 4d790d2b-c7d4-49cc-a34a-43e99f6af232
+		summarizeBy: none
+		sourceColumn: predicted_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column count
+		dataType: int64
+		formatString: 0
+		lineageTag: 934413a5-3dbe-463f-bf4f-3abefb79036d
+		summarizeBy: sum
+		sourceColumn: count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_confusion = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TablesFolder & "fact_confusion.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

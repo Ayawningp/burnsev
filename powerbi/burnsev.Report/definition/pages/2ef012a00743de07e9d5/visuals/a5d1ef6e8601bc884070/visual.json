@@ -223,34 +223,6 @@
           ]
         },
         "howCreated": "User"
-      },
-      {
-        "name": "52bd4c0363a6c0d78dee",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_zone"
-              }
-            },
-            "Property": "zone_id"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "f677b3bae1b2ad00897d",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fact_class_area"
-              }
-            },
-            "Property": "Tract high severity %"
-          }
-        },
-        "type": "Advanced"
       }
     ]
   }
