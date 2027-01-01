@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "6ecac221e07d14215c85",
   "position": {
-    "x": 1620,
-    "y": 0,
+    "x": 118.19061359585845,
+    "y": 1.7380972587626242,
     "z": 3000,
     "height": 300,
     "width": 300,
@@ -34,5 +34,23 @@
       }
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c045972c4b28a80de638",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Tract in fire %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

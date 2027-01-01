@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "e40da776b80ed5d50ada",
   "position": {
-    "x": 0,
-    "y": 351.42857142857144,
+    "x": 13.904778070100994,
+    "y": 300.690825765934,
     "z": 6000,
     "height": 390,
     "width": 405,
@@ -142,6 +142,20 @@
             }
           ]
         }
+      },
+      {
+        "name": "54edd171698a18043840",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Measured ha"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

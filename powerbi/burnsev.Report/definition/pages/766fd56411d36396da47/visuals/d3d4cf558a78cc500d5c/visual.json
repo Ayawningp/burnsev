@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "d3d4cf558a78cc500d5c",
   "position": {
-    "x": 1134.5090239410681,
-    "y": 0,
+    "x": 561.4054145803276,
+    "y": 394.54807773911568,
     "z": 3000,
     "height": 395.26777163904234,
     "width": 571.78047882136275,
@@ -111,5 +111,51 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "36606606ad920a000b36",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_sensitivity"
+              }
+            },
+            "Property": "index"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "ea0ac235ea0dd43b295a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_sensitivity"
+              }
+            },
+            "Property": "shift"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "36c2eeda5a07c0eb70e8",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Sens high severity %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

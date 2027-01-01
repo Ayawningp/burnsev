@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "6b15090a6661481e8037",
   "position": {
-    "x": 438.57142857142861,
+    "x": 420.61953662055504,
     "y": 0,
     "z": 5000,
-    "height": 300,
-    "width": 281.42857142857144,
+    "height": 300.690825765934,
+    "width": 298.95272850717134,
     "tabOrder": 1000
   },
   "visual": {
@@ -70,5 +70,23 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "9f2158db72047ba58023",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Measured ha"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

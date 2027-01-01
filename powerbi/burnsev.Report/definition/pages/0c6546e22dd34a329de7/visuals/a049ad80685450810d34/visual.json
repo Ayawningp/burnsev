@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "a049ad80685450810d34",
   "position": {
-    "x": 650.0483747772214,
-    "y": 0,
+    "x": 0,
+    "y": 279.83365866078248,
     "z": 2000,
-    "height": 613.54833234320631,
+    "height": 224.21454638037852,
     "width": 1270.5490961554783,
     "tabOrder": 2000
   },
@@ -30,9 +30,16 @@
               {
                 "textRuns": [
                   {
-                    "value": "Method: Depending on the  index and threshold high severity at Palisades runs from 13% to 84%, so the percentages are misleading if thresholds or indexes are not provided.",
+                    "value": "Method",
                     "textStyle": {
-                      "fontSize": "18pt"
+                      "fontWeight": "bold",
+                      "fontSize": "14pt"
+                    }
+                  },
+                  {
+                    "value": ": Depending on the  index and threshold high severity at Palisades runs from 13% to 84%, so the percentages are misleading if thresholds or indexes are not provided.",
+                    "textStyle": {
+                      "fontSize": "14pt"
                     }
                   }
                 ]
@@ -40,9 +47,16 @@
               {
                 "textRuns": [
                   {
-                    "value": "Buildings:  Out of 6,688 destroyed buildings, the satellite classes caught 13, so the classes do not measure building damage",
+                    "value": "Buildings",
                     "textStyle": {
-                      "fontSize": "18pt"
+                      "fontWeight": "bold",
+                      "fontSize": "14pt"
+                    }
+                  },
+                  {
+                    "value": ":  Out of 6,688 destroyed buildings, the satellite classes caught 13, so the classes do not measure building damage",
+                    "textStyle": {
+                      "fontSize": "14pt"
                     }
                   }
                 ]
@@ -50,9 +64,16 @@
               {
                 "textRuns": [
                   {
-                    "value": "Urban vs wildland: Since 98% of the points are urban, so we can't say whether the map is more accurate in one than the other.",
+                    "value": "Urban vs wildland",
                     "textStyle": {
-                      "fontSize": "18pt"
+                      "fontWeight": "bold",
+                      "fontSize": "14pt"
+                    }
+                  },
+                  {
+                    "value": ": 98% of the points are urban, so we can't say whether the map is more accurate in one than the other.",
+                    "textStyle": {
+                      "fontSize": "14pt"
                     }
                   }
                 ]
@@ -60,9 +81,16 @@
               {
                 "textRuns": [
                   {
-                    "value": "Recovery: Satellites track overall greenness, so a hillside showing \"recovery\" could be fast growing grass rather than the original shrubs",
+                    "value": "Recovery",
                     "textStyle": {
-                      "fontSize": "18pt"
+                      "fontWeight": "bold",
+                      "fontSize": "14pt"
+                    }
+                  },
+                  {
+                    "value": ": Satellites track overall greenness, so a hillside showing \"recovery\" could be fast growing grass rather than the original shrubs",
+                    "textStyle": {
+                      "fontSize": "14pt"
                     }
                   }
                 ]
@@ -70,9 +98,16 @@
               {
                 "textRuns": [
                   {
-                    "value": "Unmeasured Land: Clouds, shadows, water or unclear pixels hid 5% to 12% of each fire, so a small part of each burn is missing from the percentages.",
+                    "value": "Unmeasured Land",
                     "textStyle": {
-                      "fontSize": "18pt"
+                      "fontWeight": "bold",
+                      "fontSize": "14pt"
+                    }
+                  },
+                  {
+                    "value": ": Clouds, shadows, water or unclear pixels hid 5% to 12% of each fire, so a small part of each burn is missing from the percentages.",
+                    "textStyle": {
+                      "fontSize": "14pt"
                     }
                   }
                 ]

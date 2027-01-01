@@ -17,7 +17,7 @@ table fact_confusion
 			DIVIDE(
 			    CALCULATE(
 			        [Points],
-			        fact_confusion[reference_class] = fact_confusion[predicted_class]
+			        KEEPFILTERS ( fact_confusion[reference_class] = fact_confusion[predicted_class] )
 			    ),
 			    [Points]
 			)

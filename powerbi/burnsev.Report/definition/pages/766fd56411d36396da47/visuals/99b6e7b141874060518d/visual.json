@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "99b6e7b141874060518d",
   "position": {
-    "x": 1134,
-    "y": 396,
+    "x": 10,
+    "y": 503.33333333333337,
     "z": 4000,
-    "height": 150,
-    "width": 552,
+    "height": 188.33333333333334,
+    "width": 551.66666666666674,
     "tabOrder": 4000
   },
   "visual": {
@@ -19,7 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "For the Palisades fire, the choice of thresholds matters more than the choice of index. Switching between the dnbr and dnbr_effis thresholds, with the same index, moves the high severity estimate by 36 percentage points, while switching between the other four indices moves it by only 13. Quoting \"31.84% of measured land burned at high severity\" is therefore misleading unless you also name the index and thresholds used."
+                    "value": "For the Palisades fire, the choice of thresholds matters more than the choice of index. Switching between the dnbr and dnbr_effis thresholds, with the same index, moves the high severity estimate by 36 percentage points, while switching between the other four indices moves it by only 13. Quoting \"31.84% of measured land burned at high severity\" is therefore misleading unless you also name the index and thresholds used.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
                   }
                 ]
               },

@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "fd1354fd6020e550d231",
   "position": {
-    "x": 1000.0000000000001,
-    "y": 0,
+    "x": 340.66706271747432,
+    "y": 410.19095306797931,
     "z": 3000,
     "height": 410,
     "width": 330,
@@ -223,6 +223,34 @@
           ]
         },
         "howCreated": "User"
+      },
+      {
+        "name": "2505e57840895481e6bd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_zone"
+              }
+            },
+            "Property": "zone_id"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "ba1c2286e1ed5e13e642",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_class_area"
+              }
+            },
+            "Property": "Tract high severity %"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }
